@@ -359,6 +359,18 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   apply(/(^|[.!?]\s+|\n\s*)([a-z])/g,(match,prefix,letter)=>prefix+letter.toUpperCase());
   apply(/\b(hi|hey)\s+(how\s+are\s+you)\b[.!?]?/gi,(match,greeting,rest)=>keepCase(greeting,greeting)+", "+rest+"?");
   apply(/\bI\s+(is|are|has|does|were)\b/gi,(match,verb)=>"I "+({is:"am",are:"am",has:"have",does:"do",were:"was"})[verb.toLowerCase()]);
+  apply(/\b(how\s+are\s+)yo\b/gi,(match,prefix)=>prefix+"you");
+  apply(/\b(people|students|children|teachers|doctors|books|cars|friends|parents|workers|shops|prices|days)\s+(is|was|has|does)\b/gi,
+   (match,subject,verb)=>subject+" "+({is:"are",was:"were",has:"have",does:"do"})[verb.toLowerCase()]);
+  apply(/\b(the|these|those|my|our|their)\s+(students|people|children|teachers|doctors|books|cars|friends|parents|workers|shops|prices|days)\s+(is|was|has|does)\b/gi,
+   (match,det,noun,verb)=>det+" "+noun+" "+({is:"are",was:"were",has:"have",does:"do"})[verb.toLowerCase()]);
+  apply(/\b(the|a|an|my|his|her|our|their)\s+(student|teacher|doctor|child|book|car|friend|parent|worker|shop|price|day)\s+(are|were|have|do)\b/gi,
+   (match,det,noun,verb)=>det+" "+noun+" "+({are:"is",were:"was",have:"has",do:"does"})[verb.toLowerCase()]);
+  apply(/\b(everyone|everybody|someone|somebody|anyone|nobody)\s+(are|were|have|do)\b/gi,
+   (match,subject,verb)=>subject+" "+({are:"is",were:"was",have:"has",do:"does"})[verb.toLowerCase()]);
+  apply(/\b(each|every)\s+(student|teacher|doctor|child|book|car|friend|parent|worker|shop|price|day)\s+have\b/gi,
+   (match,det,noun)=>det+" "+noun+" has");
+
   apply(/\b(he|she|it)\s+(are|were|have|do|don't|do not)\b/gi,(match,subject,verb)=>subject+" "+({are:"is",were:"was",have:"has",do:"does","don't":"doesn't","do not":"does not"})[verb.toLowerCase()]);
   apply(/\b(we|they|you)\s+(is|was|has|does|doesn't)\b/gi,(match,subject,verb)=>subject+" "+({is:"are",was:"were",has:"have",does:"do","doesn't":"don't"})[verb.toLowerCase()]);
   apply(/\b(he|she|it|this|that)\s+(isn't|aren't|weren't)\b/gi,(match,subject,verb)=>subject+" "+({"isn't":"isn't","aren't":"isn't","weren't":"wasn't"})[verb.toLowerCase()]);
