@@ -370,6 +370,12 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
    (match,subject,verb)=>subject+" "+({are:"is",were:"was",have:"has",do:"does"})[verb.toLowerCase()]);
   apply(/\b(each|every)\s+(student|teacher|doctor|child|book|car|friend|parent|worker|shop|price|day)\s+have\b/gi,
    (match,det,noun)=>det+" "+noun+" has");
+  // Common singular proper names take "has", not "have".
+  apply(/\b([A-Z][a-z]{1,20})\s+have\b/g,(match,name)=>name+" has");
+  const countNounPlurals={book:"books",pen:"pens",pencil:"pencils",apple:"apples",orange:"oranges",student:"students",teacher:"teachers",friend:"friends",car:"cars",dog:"dogs",cat:"cats",child:"children",person:"people",box:"boxes",class:"classes",bus:"buses",watch:"watches",dish:"dishes",baby:"babies",city:"cities",story:"stories",toy:"toys",day:"days"};
+  const countNounList=Object.keys(countNounPlurals).sort((a,b)=>b.length-a.length).join("|");
+  apply(new RegExp("\\b(two|three|four|five|six|seven|eight|nine|ten|[2-9]|1[0-9])\\s+("+countNounList+")\\b","gi"),
+   (match,number,noun)=>number+" "+keepCase(noun,countNounPlurals[noun.toLowerCase()]));
 
   apply(/\b(he|she|it)\s+(are|were|have|do|don't|do not)\b/gi,(match,subject,verb)=>subject+" "+({are:"is",were:"was",have:"has",do:"does","don't":"doesn't","do not":"does not"})[verb.toLowerCase()]);
   apply(/\b(we|they|you)\s+(is|was|has|does|doesn't)\b/gi,(match,subject,verb)=>subject+" "+({is:"are",was:"were",has:"have",does:"do","doesn't":"don't"})[verb.toLowerCase()]);
