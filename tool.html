@@ -395,7 +395,7 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   const pastList=Object.keys(pastMap).sort((a,b)=>b.length-a.length).join("|");
   const pastSubject="(?:I|we|they|he|she|you|my\\s+(?:brother|sister|mother|father|friend)|the\\s+(?:teacher|student|driver|shopkeeper|waiter))";
   const pastCue="(?:yesterday|last\\s+(?:week|night|year|month|morning|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+(?:day|week|month|year)s?\\s+ago)";
-  apply(new RegExp("\\b("+pastCue+")\\b([^.!?\\n]*?)\\b("+pastSubject+")\\s+("+pastList+")\\b","gi"),(match,cue,middle,subject,verb)=>match.replace(new RegExp("\\b"+verb+"$","i"),keepCase(verb,pastMap[verb.toLowerCase()]));
+  apply(new RegExp("\\b("+pastCue+")\\b([^.!?\\n]*?)\\b("+pastSubject+")\\s+("+pastList+")\\b","gi"),(match,cue,middle,subject,verb)=>match.replace(new RegExp("\\b"+verb+"$","i"),keepCase(verb,pastMap[verb.toLowerCase()])));
   apply(/\ba\s+(apple|egg|orange|elephant|idea|answer|hour|honest|heir|umbrella)\b/gi,(match,noun)=>"an "+noun);
   apply(/\ban\s+(book|car|dog|house|university|uniform|user|useful|European|one-time)\b/gi,(match,noun)=>"a "+noun);
   apply(/\byour\s+welcome\b/gi,()=>"you're welcome");
