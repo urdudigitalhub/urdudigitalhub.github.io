@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#171b3b">
+<title>LUDO MASTI 🎲😂 | Play Free Ludo</title>
+<meta name="description" content="Play Ludo Masti for free. Enjoy a colourful single-player Ludo game against three computer friends, with funny emoji reactions.">
+<link rel="canonical" href="https://urdudigitalhub.github.io/ludo-masti.html">
+<style>
+:root{--ink:#202447;--muted:#69708e;--purple:#6e4ce6;--bg:#f4f3ff;--red:#f05262;--blue:#4388ef;--yellow:#f5bd35;--green:#24b77b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#fff 0,#f3f1ff 48%,#e9efff 100%);font-family:Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#191d43,#493c91 60%,#754fcb);color:#fff;padding:17px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 5px 22px #25205230}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#fff,#e7ddff);display:grid;place-items:center;font-size:27px;box-shadow:0 4px 12px #090b252e}.brand h1{margin:0;font-size:clamp(21px,3vw,30px);letter-spacing:.3px}.brand p{margin:4px 0 0;color:#e5ddff;font-size:12px}
+header a{color:#fff;text-decoration:none;background:#ffffff1c;border:1px solid #ffffff45;padding:10px 15px;border-radius:12px;font-weight:700}
+.page{max-width:1180px;margin:22px auto;padding:0 14px}.ad{min-height:86px;border:2px dashed #c9c8dc;border-radius:15px;background:#ffffffa8;color:#9292a8;display:flex;align-items:center;justify-content:center;letter-spacing:1px;font-size:12px;margin:0 0 18px}
+.game-shell{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(275px,.65fr);gap:18px;align-items:start}
+.board-card,.panel{background:#fff;border:1px solid #e6e4f4;border-radius:22px;box-shadow:0 12px 35px #29265c12}
+.board-card{padding:clamp(10px,2vw,20px)}.board-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}.board-top h2{margin:0;font-size:18px}.turn-pill{font-size:12px;font-weight:800;background:#f0edff;color:#5940bd;border-radius:30px;padding:8px 12px}
+#board{display:block;width:100%;height:auto;max-width:660px;margin:auto;border-radius:17px;background:#fff;touch-action:manipulation}
+.panel{padding:18px;display:flex;flex-direction:column;gap:14px}.panel h2{margin:0;font-size:19px}.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:-8px 0 0}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:9px}.player{border:1px solid #e8e8f1;border-radius:13px;padding:10px;display:flex;align-items:center;gap:9px;min-width:0}.player.active{border:2px solid var(--purple);background:#f7f4ff;padding:9px}.dot{width:14px;height:14px;border-radius:50%;flex:none}.player b{display:block;font-size:13px}.player small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.dice-area{border-radius:17px;background:linear-gradient(135deg,#f6f3ff,#eef4ff);padding:14px;text-align:center}.dice{width:72px;height:72px;margin:0 auto 10px;border-radius:18px;background:#fff;box-shadow:0 5px 15px #3730641c;display:grid;place-items:center;font-size:47px;color:#28264a}.dice button{all:unset;cursor:pointer}.primary{border:0;border-radius:12px;background:linear-gradient(120deg,#6848dc,#9870f4);color:#fff;font-weight:800;padding:13px 18px;font-size:15px;width:100%;cursor:pointer;box-shadow:0 6px 15px #7655dd30}.primary:disabled{opacity:.45;cursor:not-allowed}.hint{font-size:12px;color:#646b88;line-height:1.5;margin:10px 0 0;min-height:18px}
+.reactions{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.react{border:1px solid #e8e5f5;background:#faf9ff;border-radius:11px;padding:8px 2px;font-size:22px;cursor:pointer;transition:.15s}.react:hover{transform:translateY(-2px);background:#f0ebff}
+.bubble{min-height:66px;background:#fff9e9;border:1px solid #f4e4b5;border-radius:13px;padding:10px;display:flex;align-items:center;gap:10px;color:#62502a;font-size:13px;line-height:1.5}.bubble-emoji{font-size:29px}.actions{display:flex;gap:8px}.secondary{flex:1;border:1px solid #dedbef;background:#fff;color:#514b75;padding:10px;border-radius:11px;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#252044;color:#fff;border-radius:30px;padding:11px 17px;box-shadow:0 8px 25px #0003;transition:.25s;z-index:5;font-size:14px}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#8588a0;font-size:12px;padding:22px}
+@media(max-width:850px){.game-shell{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr}.panel h2,.sub,.players,.dice-area,.bubble,.reaction-wrap,.actions{grid-column:1/-1}.board-card{max-width:720px;margin:auto;width:100%}}
+@media(max-width:560px){header{padding:13px 4%}.brand-mark{width:41px;height:41px}.brand p{font-size:10px}header a{font-size:12px;padding:9px 10px}.page{margin:12px auto;padding:0 9px}.ad{min-height:55px;margin-bottom:12px}.board-card{padding:8px;border-radius:16px}.board-top h2{font-size:15px}.turn-pill{font-size:10px;padding:7px 9px}.panel{padding:13px;border-radius:16px;display:flex}.players{grid-template-columns:1fr 1fr}.dice{width:62px;height:62px;font-size:40px}.react{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brand-mark">🎲</div><div><h1>LUDO MASTI 😂</h1><p>Roll the dice. Make a move. Share a laugh!</p></div></div><a href="index.html">⌂ Home</a></header>
+<div class="page">
+<div class="ad">ADVERTISEMENT · DESKTOP / TABLET AD SPACE</div>
+<div class="game-shell">
+<section class="board-card"><div class="board-top"><h2>🎉 Let's play!</h2><span class="turn-pill" id="turnPill">Your turn</span></div><canvas id="board" width="600" height="600" aria-label="Ludo board. Roll the dice and select one of your red tokens."></canvas></section>
+<aside class="panel">
+<h2>🎮 Game Room</h2><p class="sub">You are Red. Three computer friends are ready to play!</p>
+<div class="players" id="players">
+<div class="player active" data-player="0"><i class="dot" style="background:#f05262"></i><div><b>You · Red</b><small id="count0">0 / 4 home</small></div></div>
+<div class="player" data-player="1"><i class="dot" style="background:#4388ef"></i><div><b>Chintu · Blue 🤓</b><small id="count1">0 / 4 home</small></div></div>
+<div class="player" data-player="2"><i class="dot" style="background:#f5bd35"></i><div><b>Golu · Yellow 😎</b><small id="count2">0 / 4 home</small></div></div>
+<div class="player" data-player="3"><i class="dot" style="background:#24b77b"></i><div><b>Mithu · Green 🤪</b><small id="count3">0 / 4 home</small></div></div>
+</div>
+<div class="dice-area"><div class="dice" id="diceFace">🎲</div><button class="primary" id="rollBtn">ROLL DICE 🎲</button><p class="hint" id="hint" aria-live="polite">Roll a six to bring a token out of your base.</p></div>
+<div class="bubble" id="bubble"><span class="bubble-emoji">😜</span><span id="bubbleText">Chintu: Aaj tumhari haar pakki lagti hai! 😂</span></div>
+<div class="reaction-wrap"><b style="font-size:13px;display:block;margin-bottom:8px">Send a cheeky reaction</b><div class="reactions" id="reactions"><button class="react" data-emoji="😂" aria-label="Laugh">😂</button><button class="react" data-emoji="🤣" aria-label="Rolling laugh">🤣</button><button class="react" data-emoji="😜" aria-label="Tease">😜</button><button class="react" data-emoji="😎" aria-label="Cool">😎</button><button class="react" data-emoji="🤭" aria-label="Giggle">🤭</button><button class="react" data-emoji="😭" aria-label="Cry laugh">😭</button><button class="react" data-emoji="🥳" aria-label="Celebrate">🥳</button><button class="react" data-emoji="❤️" aria-label="Heart">❤️</button><button class="react" data-emoji="🔥" aria-label="Fire">🔥</button><button class="react" data-emoji="🙈" aria-label="Monkey">🙈</button></div></div>
+<div class="actions"><button class="secondary" id="newGame">↻ New Game</button><button class="secondary" id="soundBtn">🔊 Sound: Off</button></div>
+</aside>
+</div>
+<div class="ad" style="margin-top:18px">ADVERTISEMENT · DESKTOP / TABLET AD SPACE</div>
+</div><footer>© 2026 UrduDigitalHub · LUDO MASTI 🎲😂 · Free game, just for fun — no betting.</footer><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d'),W=600,CELL=40;
+const colors=['#f05262','#4388ef','#f5bd35','#24b77b'],pale=['#ffe3e6','#e2edff','#fff3cc','#ddf8eb'];
+const names=['You','Chintu','Golu','Mithu'],faces=['😜','🤓','😎','🤪'];
+const starts=[0,13,26,39],safe=[0,8,13,21,26,34,39,47];
+const path=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+const lanes=[[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]],[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]]];
+const bases=[{x:0,y:0},{x:9,y:0},{x:9,y:9},{x:0,y:9}];
+let tokens,turn=0,dice=0,rolled=false,gameOver=false,sound=false,botTimer=null,toastTimer=null;
+const $=id=>document.getElementById(id);
+function reset(){clearTimeout(botTimer);tokens=Array.from({length:4},()=>Array.from({length:4},()=>-1));turn=0;dice=0;rolled=false;gameOver=false;$('diceFace').textContent='🎲';$('rollBtn').disabled=false;$('hint').textContent='Roll a six to bring a token out of your base.';$('turnPill').textContent='Your turn';say('😜','Chintu: Aaj tumhari haar pakki lagti hai! 😂');update();draw();}
+function say(emoji,text){$('bubble').querySelector('.bubble-emoji').textContent=emoji;$('bubbleText').textContent=text;}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1800);}
+function pos(p,t){let v=tokens[p][t];if(v<0){let b=bases[p],offset=[[0,0],[1,0],[0,1],[1,1]][t];return{x:(b.x+1.5+offset[0]*1.15)*CELL,y:(b.y+1.5+offset[1]*1.15)*CELL};}if(v<52){let q=path[(starts[p]+v)%52];return{x:(q[0]+.5)*CELL,y:(q[1]+.5)*CELL};}let q=lanes[p][Math.min(5,v-52)];return{x:(q[0]+.5)*CELL,y:(q[1]+.5)*CELL};}
+function draw(){ctx.clearRect(0,0,W,W);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,W);
+bases.forEach((b,p)=>{ctx.fillStyle=pale[p];ctx.fillRect(b.x*CELL,b.y*CELL,6*CELL,6*CELL);ctx.strokeStyle=colors[p];ctx.lineWidth=5;ctx.strokeRect(b.x*CELL+3,b.y*CELL+3,6*CELL-6,6*CELL-6);for(let i=0;i<4;i++){let x=(b.x+1.5+(i%2)*1.15)*CELL,y=(b.y+1.5+Math.floor(i/2)*1.15)*CELL;ctx.beginPath();ctx.arc(x,y,15,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=colors[p];ctx.stroke();}});
+path.forEach((q,i)=>{let x=q[0]*CELL,y=q[1]*CELL;ctx.fillStyle=safe.includes(i)?'#fff4cf':'#fff';ctx.fillRect(x+1,y+1,CELL-2,CELL-2);ctx.strokeStyle='#d9dbe7';ctx.lineWidth=1;ctx.strokeRect(x+1,y+1,CELL-2,CELL-2);if(safe.includes(i)){ctx.fillStyle='#c3a54a';ctx.font='17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('★',x+20,y+20);}});
+lanes.forEach((lane,p)=>lane.forEach((q,i)=>{ctx.fillStyle=i===5?colors[p]:pale[p];ctx.fillRect(q[0]*CELL+1,q[1]*CELL+1,CELL-2,CELL-2);ctx.strokeStyle='#d9dbe7';ctx.strokeRect(q[0]*CELL+1,q[1]*CELL+1,CELL-2,CELL-2);}));
+ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(6*CELL,6*CELL);ctx.lineTo(9*CELL,6*CELL);ctx.lineTo(7.5*CELL,7.5*CELL);ctx.closePath();ctx.fillStyle=colors[1];ctx.fill();ctx.beginPath();ctx.moveTo(9*CELL,6*CELL);ctx.lineTo(9*CELL,9*CELL);ctx.lineTo(7.5*CELL,7.5*CELL);ctx.fillStyle=colors[2];ctx.fill();ctx.beginPath();ctx.moveTo(9*CELL,9*CELL);ctx.lineTo(6*CELL,9*CELL);ctx.lineTo(7.5*CELL,7.5*CELL);ctx.fillStyle=colors[3];ctx.fill();ctx.beginPath();ctx.moveTo(6*CELL,9*CELL);ctx.lineTo(6*CELL,6*CELL);ctx.lineTo(7.5*CELL,7.5*CELL);ctx.fillStyle=colors[0];ctx.fill();
+ctx.beginPath();ctx.arc(7.5*CELL,7.5*CELL,12,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#d9d5ed';ctx.stroke();
+let groups={};for(let p=0;p<4;p++)for(let t=0;t<4;t++){let v=tokens[p][t],pt=pos(p,t),key=Math.round(pt.x)+','+Math.round(pt.y);groups[key]??=[];groups[key].push({p,t,v,pt});}
+Object.values(groups).forEach(g=>g.forEach((o,j)=>{let angle=g.length>1?j*Math.PI*2/g.length:0,ox=g.length>1?Math.cos(angle)*9:0,oy=g.length>1?Math.sin(angle)*9:0;ctx.beginPath();ctx.arc(o.pt.x+ox,o.pt.y+oy,13,0,Math.PI*2);ctx.fillStyle=colors[o.p];ctx.fill();ctx.lineWidth=o.p===turn&&o.p===0?4:2;ctx.strokeStyle=o.p===turn?'#30235e':'#fff';ctx.stroke();ctx.beginPath();ctx.arc(o.pt.x+ox-4,o.pt.y+oy-4,3,0,Math.PI*2);ctx.fillStyle='#ffffffaa';ctx.fill();}));
+}
+function update(){for(let p=0;p<4;p++){let home=tokens[p].filter(v=>v===57).length;$('count'+p).textContent=home+' / 4 home';document.querySelector('[data-player="'+p+'"]').classList.toggle('active',turn===p&&!gameOver);} $('turnPill').textContent=gameOver?'Game over':turn===0?'Your turn':names[turn]+"'s turn";$('rollBtn').disabled=gameOver||rolled||turn!==0;}
+function valid(p){return tokens[p].map((v,i)=>({v,i})).filter(x=>(x.v===-1&&dice===6)||(x.v>=0&&x.v<57&&x.v+dice<=57)).map(x=>x.i);}
+function next(extra){rolled=false;dice=0;if(!extra)turn=(turn+1)%4;update();draw();if(!gameOver&&turn!==0){botTimer=setTimeout(botTurn,950+Math.random()*650);}else if(!gameOver){$('hint').textContent='Your turn! Roll the dice.';}}
+function capture(p,t){let v=tokens[p][t];if(v<0||v>=52)return 0;let global=(starts[p]+v)%52;if(safe.includes(global))return 0;let n=0;for(let q=0;q<4;q++)if(q!==p)for(let k=0;k<4;k++){let ov=tokens[q][k];if(ov>=0&&ov<52&&(starts[q]+ov)%52===global){tokens[q][k]=-1;n++;}}return n;}
+function move(p,t){if(!rolled||gameOver)return;let old=tokens[p][t];if(old===-1)tokens[p][t]=0;else tokens[p][t]+=dice;let captured=capture(p,t);let finished=tokens[p].filter(v=>v===57).length===4;let six=dice===6;rolled=false;$('diceFace').textContent='🎲';draw();update();
+if(finished){gameOver=true;$('turnPill').textContent='🏆 You win!';$('hint').textContent='You won Ludo Masti! Kya baat hai! 🥳';say('🥳','Mithu: Aray wah! Aaj tum champion niklay! 🏆');$('rollBtn').disabled=true;toast('🏆 YOU WIN! LUDO MASTI CHAMPION!');return;}
+if(p===0){if(captured){say('😱','Chintu: Oho! Mera token ghar bhej diya! 😭');toast('Great! You captured a token!');}else if(tokens[p][t]===57){say('🥳','Golu: Wah! Tumhara token ghar pohanch gaya!');}else if(six){say('😜','Chintu: Six aa gaya? Phir se roll karo! 😂');}}
+if(p!==0&&captured){say('🤣',names[p]+': Pakar liya! '+faces[p]+' Bye bye token!');}
+let extra=six||captured>0;if(p===0){$('hint').textContent=captured?'Token cut! Great move.':six?'Six! Roll again or move another token.':'Move completed.';}if(p!==0&&Math.random()<.5){let lines=['Ab maza aayega! 😜','Oho, dekho mera move! 😂','Kismat mere saath hai! 😎','Bura mat manna, game hai! 🤭','Bas bas, itna bhi mat hansna! 🤣'];say(faces[p],names[p]+': '+lines[Math.floor(Math.random()*lines.length)]);}
+setTimeout(()=>next(extra),p===0?550:650);
+}
+function choose(p){let options=valid(p);if(!options.length)return -1;let best=options.map(i=>{let v=tokens[p][i],target=v===-1?0:v+dice,score=(v===-1?12:target)+(target===57?100:0);if(target<52&&!safe.includes((starts[p]+target)%52)){for(let q=0;q<4;q++)if(q!==p)for(let k=0;k<4;k++){let ov=tokens[q][k];if(ov>=0&&ov<52&&(starts[q]+ov)%52===(starts[p]+target)%52)score+=35;}}return{i,score};}).sort((a,b)=>b.score-a.score);return p===0?-1:best[0].i;}
+function roll(){if(turn!==0||rolled||gameOver)return;dice=1+Math.floor(Math.random()*6);rolled=true;$('diceFace').textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][dice];let opts=valid(0);if(!opts.length){$('hint').textContent=dice===6?'No move available.':'No token can move. You need a six to start.';rolled=false;setTimeout(()=>next(false),900);return;}$('hint').textContent=opts.length===1?'Tap your glowing red token to move it.':'Choose one of your red tokens on the board.';draw();update();if(opts.length===1){setTimeout(()=>{if(rolled&&turn===0)move(0,opts[0]);},450);}}
+function botTurn(){if(gameOver||turn===0)return;dice=1+Math.floor(Math.random()*6);rolled=true;$('diceFace').textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][dice];$('hint').textContent=names[turn]+' rolled '+dice+'…';update();let opts=valid(turn);if(!opts.length){rolled=false;setTimeout(()=>next(false),750);return;}let pick=choose(turn);setTimeout(()=>move(turn,pick),700);}
+function clickBoard(e){if(turn!==0||!rolled||gameOver)return;let rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*W/rect.width,y=(e.clientY-rect.top)*W/rect.height;let opts=valid(0),best=null,dist=1e9;for(let t of opts){let q=pos(0,t),d=Math.hypot(x-q.x,y-q.y);if(d<dist){dist=d;best=t;}}if(best!==null&&dist<34)move(0,best);else $('hint').textContent='Apne red token par tap karein.';}
+$('rollBtn').addEventListener('click',roll);canvas.addEventListener('click',clickBoard);$('newGame').addEventListener('click',()=>{if(confirm('Start a new Ludo Masti game?'))reset();});$('soundBtn').addEventListener('click',()=>{sound=!sound;$('soundBtn').textContent=sound?'🔇 Sound: Off':'🔊 Sound: Off';toast('Sound effects coming in a future update.');});
+$('reactions').addEventListener('click',e=>{let b=e.target.closest('button[data-emoji]');if(!b)return;let em=b.dataset.emoji;say(em,'You: '+em+'  '+['Bas karo yaar! 😂','Ab meri baari! 😎','Kya move tha! 🔥','Hansi nahi ruk rahi! 🤣'][Math.floor(Math.random()*4)]);if(Math.random()<.65)setTimeout(()=>{let p=1+Math.floor(Math.random()*3),reply=[['🤣','Chintu: Hahaha!'],['😜','Golu: Mujhe dara rahe ho?'],['🤭','Mithu: Main bhi yahan hoon!']][p-1];say(reply[0],reply[1]+' '+em);},850);});
+setInterval(()=>{if(!gameOver&&Math.random()<.65){let p=1+Math.floor(Math.random()*3),jokes=['Kya soch rahe ho? Dice roll karo! 😜','Main jeetne wala hoon! 😎','Itni khamoshi kyun? 😂','Oye hoye, kya scene hai! 🤭','Mujhe lagta hai tum lucky ho… shayad! 🤣'];say(faces[p],names[p]+': '+jokes[Math.floor(Math.random()*jokes.length)]);}},18000);
+reset();
+})();
+</script>
+</body></html>
