@@ -81,6 +81,17 @@ footer{text-align:center;color:#66717d;padding:10px 15px 30px}.hidden{display:no
 body.tool-page .tool-panel{display:none!important}
 body.tool-page .tool-panel.active-tool{display:block!important}
 
+
+/* Ludo Masti sidebar feature */
+.ludo-promo{background:linear-gradient(145deg,#20164d,#4b2d91 58%,#7b3fd1);border:1px solid #b89af2;color:#fff;overflow:hidden}
+.ludo-promo h2{color:#fff;font-size:20px;margin:0 0 8px}
+.ludo-promo p{color:#eee5ff;font-size:13px;line-height:1.7;margin:0 0 13px}
+.ludo-play{display:block;width:100%;text-align:center;text-decoration:none;background:linear-gradient(110deg,#ffb52e,#ff5b78 55%,#a855f7);color:#fff!important;border:1px solid #ffffff80;border-radius:12px;padding:13px 12px;font-weight:900;font-size:16px;box-shadow:0 6px 16px #100a354d;text-shadow:0 1px 2px #53204c;transition:transform .18s,filter .18s}
+.ludo-play:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.ludo-embed{display:none;margin-top:13px;border:2px solid #d9c7ff;border-radius:13px;overflow:hidden;background:#fff}
+.ludo-embed.open{display:block}.ludo-embed iframe{display:block;width:100%;height:850px;border:0;background:#fff}
+.ludo-close{display:none;width:100%;margin-top:8px;background:#34205f;color:#fff;border:0;border-radius:9px;padding:10px;font-weight:700}
+@media(max-width:560px){.ludo-promo{padding:15px}.ludo-promo .ludo-close{display:block}.ludo-embed iframe{height:900px}}
 </style>
 </head>
 <body>
@@ -125,6 +136,13 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 <input class="game-answer" id="gameAnswer" type="text" maxlength="20" placeholder="Sahi Urdu lafz likhein">
 <div class="game-message" id="gameMessage" aria-live="polite">Haroof ko jor kar jawab likhein.</div>
 <div class="game-buttons"><button class="game-check" id="gameCheck" type="button">Jawab Check</button><button class="game-next" id="gameNext" type="button" disabled>Agla Lafz</button></div>
+</div>
+<div class="sidebar-card ludo-promo" id="ludoMastiPromo">
+<h2>🎲😂 LUDO MASTI</h2>
+<p>Computer, laptop, tablet ya mobile par doston jaisi computer players ke saath Ludo kheliye. Single Player aur Multiplayer modes available hain!</p>
+<a class="ludo-play" id="ludoPlayButton" href="ludo-masti.html" target="_blank" rel="noopener">🎮 PLAY LUDO MASTI</a>
+<div class="ludo-embed" id="ludoEmbed"><iframe id="ludoFrame" title="Ludo Masti game" loading="lazy" src="about:blank" allow="fullscreen"></iframe></div>
+<button class="ludo-close" id="ludoCloseButton" type="button">✕ Game band karein</button>
 </div>
 <div class="ad-slot"><strong>ADVERTISEMENT</strong><span>Ad space 3</span></div>
 <div class="ad-slot ad-slot-tall"><strong>ADVERTISEMENT</strong><span>Ad space 4 · Tall vertical ad</span></div>
@@ -218,6 +236,29 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
  $('gameAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
  $('gameNext').addEventListener('click',()=>{if(level===puzzles.length-1){level=0;score=0;}else level++;render();});
  render();
+})();
+</script>
+
+<script>
+(function(){
+ const play=document.getElementById('ludoPlayButton');
+ const embed=document.getElementById('ludoEmbed');
+ const frame=document.getElementById('ludoFrame');
+ const close=document.getElementById('ludoCloseButton');
+ if(!play||!embed||!frame||!close)return;
+ const mobile=()=>window.matchMedia('(max-width: 560px)').matches;
+ play.addEventListener('click',function(event){
+  if(!mobile())return;
+  event.preventDefault();
+  if(frame.src==='about:blank')frame.src='ludo-masti.html';
+  embed.classList.add('open');
+  play.textContent='🎲 LUDO MASTI OPEN HAI';
+  embed.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+ close.addEventListener('click',function(){
+  embed.classList.remove('open');
+  play.textContent='🎮 PLAY LUDO MASTI';
+ });
 })();
 </script>
 </body></html>
