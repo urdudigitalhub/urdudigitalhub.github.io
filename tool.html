@@ -159,7 +159,7 @@ body.tool-page .tool-panel{display:none!important}body.tool-page .tool-panel.act
 <div class="game-letters" id="gameLetters">ب ا ت ک</div>
 <input class="game-answer" id="gameAnswer" type="text" maxlength="30" placeholder="Sahi Urdu lafz likhein">
 <div class="game-message" id="gameMessage" aria-live="polite">Haroof ko jor kar jawab likhein.</div>
-<div class="game-buttons"><button class="game-check" id="gameCheck" type="button">Jawab Check</button><button class="game-next" id="gameNext" type="button" disabled>Agla Lafz</button></div>
+<div class="game-buttons"><button class="game-check" id="gameCheck" type="button">Jawab Check</button></div>
 <div class="game-buttons"><button class="game-next" id="gameResult" type="button">Final Result Dekhein</button><button class="clear" id="gameReset" type="button">Reset Game</button></div>
 <div class="game-result hidden" id="gameResultDetails" aria-live="polite"></div>
 </div></aside></div>
@@ -236,7 +236,7 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
    $('gameLetters').textContent='🏆 شاباش!';
    $('gameAnswer').value='';$('gameAnswer').disabled=true;
    $('gameMessage').textContent='Final result dekhne ke liye Final Result button dabayein.';
-   $('gameCheck').disabled=true;$('gameNext').disabled=true;
+   $('gameCheck').disabled=true;
    return;
   }
   const p=puzzles[state.level];
@@ -245,7 +245,7 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   $('gameAnswer').value='';$('gameAnswer').disabled=false;
   $('gameMessage').textContent='Haroof ko jor kar jawab likhein. Sahi ya galat jawab ke baad agla level khul jayega.';
   $('gameMessage').style.color='#4b5563';
-  $('gameCheck').disabled=false;$('gameNext').disabled=true;
+  $('gameCheck').disabled=false;
   answered=false;
  }
  function advance(){state.level++;if(state.level>=puzzles.length)state.completed=true;save();render();}
@@ -259,9 +259,8 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   if(correct){state.correct++;state.score+=10;$('gameMessage').textContent='Shabash! Bilkul sahi jawab! +10';$('gameMessage').style.color='#16834c';}
   else{state.wrong++;$('gameMessage').textContent='Jawab ghalat tha. Sahi lafz: '+p.word+' — agla sawal aa raha hai.';$('gameMessage').style.color='#c03952';}
   updateStats();$('gameAnswer').disabled=true;$('gameCheck').disabled=true;save();
-  $('gameNext').disabled=false;
-  $('gameNext').textContent='Agla Sawal';
-  $('gameNext').focus();
+  $('gameCheck').textContent='Jawab Check';
+  setTimeout(()=>{if(answered)advance();},1100);
  }
  function showResult(){
   const panel=$('gameResultDetails');
@@ -269,16 +268,16 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   if(panel.classList.contains('hidden'))return;
   const attempted=state.correct+state.wrong;
   const percent=attempted?Math.round(state.correct/attempted*100):0;
-  let rows=state.history.map(h=>'<div class="game-result-row"><b>Level '+h.level+':</b> '+(h.correct?'Sahi':'Galat')+' — Sahi lafz: '+h.word+(h.correct?'':' — Aap ka jawab: '+(h.answer||'Khali'))+'</div>').join('');
+  const safe=value=>String(value).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+  let rows=state.history.map(h=>'<div class="game-result-row"><b>Level '+h.level+':</b> '+(h.correct?'Sahi':'Galat')+' — Sahi lafz: '+safe(h.word)+(h.correct?'':' — Aap ka jawab: '+safe(h.answer||'Khali'))+'</div>').join('');
   panel.innerHTML='<h3>Final Result</h3><p>Total levels attempted: '+attempted+' / '+puzzles.length+'</p><p>Sahi jawab: '+state.correct+' | Galat jawab: '+state.wrong+'</p><p>Score: '+state.score+' | Accuracy: '+percent+'%</p><div class="game-result-history">'+(rows||'Abhi koi jawab record nahi hua.')+'</div>';
  }
  $('gameCheck').addEventListener('click',check);
  $('gameAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
- $('gameNext').addEventListener('click',()=>{if(answered)advance();});
  $('gameResult').addEventListener('click',showResult);
  $('gameReset').addEventListener('click',()=>{
   if(!confirm('Kya aap game reset karke Level 1 se shuru karna chahte hain? Aapka purana result clear ho jayega.'))return;
-  state=fresh();save();$('gameResultDetails').classList.add('hidden');$('gameNext').textContent='Agla Sawal';render();
+  state=fresh();save();$('gameResultDetails').classList.add('hidden');render();
  });
  render();
 })(); 
