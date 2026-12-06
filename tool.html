@@ -343,288 +343,65 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
     return next;
    });
   }
-  apply(typoPattern,match=>preserveCase(match,spelling[match.toLowerCase()]));
-
-  // Singular and plural subject-verb agreement: common pronouns and clear noun subjects.
-  const singularSubjects="(?:he|she|it|this|that|everyone|everybody|someone|somebody|anyone|nobody|each|either|neither|the\\s+(?:boy|girl|man|woman|child|person|student|teacher|doctor|player|friend|brother|sister|mother|father|waiter|shopkeeper|driver|manager|dog|cat|bird|car|bus|train|shop|school|company|team|family|government|baby|worker|farmer|visitor|customer|book|house|room|city|country)|(?:my|your|his|her|our)\\s+(?:brother|sister|mother|father|friend|teacher|student|son|daughter|dog|cat|child|cousin))";
-  const pluralSubjects="(?:we|they|you|these|those|both|many|several|few|people|children|men|women|students|teachers|doctors|players|friends|brothers|sisters|parents|waiters|shopkeepers|drivers|managers|dogs|cats|birds|cars|buses|trains|shops|schools|companies|teams|families|babies|workers|farmers|visitors|customers|books|houses|rooms|cities|countries|my\\s+(?:friends|parents|brothers|sisters|children|cousins)|the\\s+(?:boys|girls|men|women|children|people|students|teachers|doctors|players|friends|brothers|sisters|parents|waiters|shopkeepers|drivers|managers|dogs|cats|birds|cars|buses|trains|shops|schools|companies|teams|families|workers|farmers|visitors|customers|books|houses|rooms|cities|countries))";
-  const agreementVerbForms={
-   goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",watches:"watch",
-   studies:"study",likes:"like",wants:"want",needs:"need",knows:"know",works:"work",lives:"live",runs:"run",walks:"walk",speaks:"speak",
-   drives:"drive",tries:"try",carries:"carry",cries:"cry",flies:"fly",buys:"buy",chooses:"choose",gives:"give",spends:"spend",
-   arrives:"arrive",looks:"look",brings:"bring",waits:"wait",asks:"ask",tells:"tell",returns:"return",opens:"open",helps:"help",
-   learns:"learn",reads:"read",gets:"get",finds:"find",sells:"sell",meets:"meet",leaves:"leave",feels:"feel",keeps:"keep",
-   drinks:"drink",sleeps:"sleep",cooks:"cook",cleans:"clean",washes:"wash",teaches:"teach",catches:"catch"
+  const keepCase=(word,replacement)=>{
+   if(word===word.toUpperCase())return replacement.toUpperCase();
+   if(word[0]&&word[0]===word[0].toUpperCase())return replacement[0].toUpperCase()+replacement.slice(1);
+   return replacement;
   };
-  const singularToPlural=Object.fromEntries(Object.entries(agreementVerbForms).map(([third,base])=>[third,base]));
-  const pluralToSingular={};
-  for(const [third,base] of Object.entries(agreementVerbForms)) pluralToSingular[base]=third;
-  const singularSubjectRegex=new RegExp("\\b("+singularSubjects+")\\s+(am|are|were|have|do|don't|isn't|aren't|wasn't|weren't|"+Object.keys(pluralToSingular).sort((a,b)=>b.length-a.length).join("|")+")\\b","gi");
-  apply(singularSubjectRegex,(m,subject,verb)=>{
-   const v=verb.toLowerCase();
-   const corrected=({am:"is",are:"is",were:"was",have:"has",do:"does","don't":"doesn't","isn't":"isn't","aren't":"isn't","wasn't":"wasn't","weren't":"wasn't"}[v]||pluralToSingular[v]||verb);
-   return subject+" "+(verb===verb.toUpperCase()?corrected.toUpperCase():verb[0]===verb[0].toUpperCase()?corrected[0].toUpperCase()+corrected.slice(1):corrected);
-  });
-  const pluralSubjectRegex=new RegExp("\\b("+pluralSubjects+")\\s+(am|is|was|has|does|doesn't|isn't|wasn't|"+Object.keys(singularToPlural).sort((a,b)=>b.length-a.length).join("|")+")\\b","gi");
-  apply(pluralSubjectRegex,(m,subject,verb)=>{
-   const v=verb.toLowerCase();
-   const corrected=({am:"are",is:"are",was:"were",has:"have",does:"do","doesn't":"don't","isn't":"aren't","wasn't":"weren't"}[v]||singularToPlural[v]||verb);
-   return subject+" "+(verb===verb.toUpperCase()?corrected.toUpperCase():verb[0]===verb[0].toUpperCase()?corrected[0].toUpperCase()+corrected.slice(1):corrected);
-  });
-  // Add third-person -s for clear singular noun subjects, and remove it for clear plurals.
-  apply(/\b(the|a|an|my|your|his|her|our|this|that)\s+([a-z]+)\s+(go|do|have|say|take|make|come|eat|write|play|watch|study|try|buy|choose|give|spend|arrive|look|bring|wait|ask|tell|return|open|help|learn|read|find|sell|meet|leave|feel|keep|drink|sleep|cook|clean|wash|teach|catch)\b/gi,
-   (m,det,noun,verb)=>{
-    if(/s$/i.test(noun))return m;
-    const third=pluralToSingular[verb.toLowerCase()];
-    return third?det+" "+noun+" "+third:m;
-   });
-  apply(/\b(the|my|your|our|their|these|those)\s+([a-z]+s)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|buys|chooses|gives|spends|arrives|looks|brings|waits|asks|tells|returns|opens|helps|learns|reads|finds|sells|meets|leaves|feels|keeps|drinks|sleeps|cooks|cleans|washes|teaches|catches)\b/gi,
-   (m,det,noun,verb)=>det+" "+noun+" "+(agreementVerbForms[verb.toLowerCase()]||verb));
-
-  // Correct verb forms after helping (auxiliary and modal) verbs.
-  const baseAfterAux={
-   goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",
-   watches:"watch",studies:"study",tries:"try",buys:"buy",chooses:"choose",gives:"give",spends:"spend",arrives:"arrive",
-   looks:"look",brings:"bring",waits:"wait",asks:"ask",tells:"tell",returns:"return",opens:"open",helps:"help",learns:"learn",
-   reads:"read",gets:"get",finds:"find",sells:"sell",meets:"meet",leaves:"leave",feels:"feel",keeps:"keep",drinks:"drink",
-   sleeps:"sleep",cooks:"cook",cleans:"clean",washes:"wash",teaches:"teach",catches:"catch",went:"go",ate:"eat",saw:"see",
-   wrote:"write",came:"come",took:"take",bought:"buy",thought:"think",made:"make",gave:"give",found:"find",ran:"run",
-   spoke:"speak",drank:"drink",slept:"sleep",broke:"break",chose:"choose",drove:"drive",forgot:"forget",knew:"know",
-   left:"leave",rode:"ride",sent:"send",sat:"sit",stood:"stand",swam:"swim",told:"tell",wore:"wear",won:"win"
-  };
-  const participleAfterHave={
-   go:"gone",went:"gone",eat:"eaten",ate:"eaten",see:"seen",saw:"seen",write:"written",wrote:"written",come:"come",
-   came:"come",take:"taken",took:"taken",buy:"bought",bought:"bought",think:"thought",thought:"thought",make:"made",
-   made:"made",give:"given",gave:"given",find:"found",found:"found",run:"run",ran:"run",speak:"spoken",spoke:"spoken",
-   drink:"drunk",drank:"drunk",sleep:"slept",slept:"slept",break:"broken",broke:"broken",choose:"chosen",chose:"chosen",
-   drive:"driven",drove:"driven",forget:"forgotten",forgot:"forgotten",know:"known",knew:"known",leave:"left",left:"left",
-   ride:"ridden",rode:"ridden",send:"sent",sent:"sent",sit:"sat",sat:"sat",stand:"stood",stood:"stood",swim:"swum",
-   swam:"swum",tell:"told",told:"told",wear:"worn",wore:"worn",win:"won",won:"won",do:"done",did:"done",have:"had",had:"had"
-  };
-  const preserveVerbCase=(original,replacement)=>original===original.toUpperCase()?replacement.toUpperCase():original[0]===original[0].toUpperCase()?replacement[0].toUpperCase()+replacement.slice(1):replacement;
-  // Modals and do/does/did auxiliaries require the base form.
-  apply(/\b(can|could|may|might|must|shall|should|will|would|do|does|did|don't|doesn't|didn't|cannot)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|buys|chooses|gives|spends|arrives|looks|brings|waits|asks|tells|returns|opens|helps|learns|reads|gets|finds|sells|meets|leaves|feels|keeps|drinks|sleeps|cooks|cleans|washes|teaches|catches|went|ate|saw|wrote|came|took|bought|thought|made|gave|found|ran|spoke|drank|slept|broke|chose|drove|forgot|knew|left|rode|sent|sat|stood|swam|told|wore|won)\b/gi,
-   (m,aux,verb)=>aux+" "+preserveVerbCase(verb,baseAfterAux[verb.toLowerCase()]||verb));
-  // Have/has/had require a past participle, not a simple past or base form.
-  apply(/\b(have|has|had)\s+(go|went|eat|ate|see|saw|write|wrote|come|came|take|took|buy|bought|think|thought|make|made|give|gave|find|found|run|ran|speak|spoke|drink|drank|sleep|slept|break|broke|choose|chose|drive|drove|forget|forgot|know|knew|leave|left|ride|rode|send|sent|sit|sat|stand|stood|swim|swam|tell|told|wear|wore|win|won|do|did)\b/gi,
-   (m,aux,verb)=>aux+" "+preserveVerbCase(verb,participleAfterHave[verb.toLowerCase()]||verb));
-  // Be-verb + a plain action verb usually needs the -ing form.
-  const progressiveForms={go:"going",goes:"going",went:"going",come:"coming",comes:"coming",came:"coming",run:"running",runs:"running",ran:"running",eat:"eating",eats:"eating",ate:"eating",play:"playing",plays:"playing",played:"playing",work:"working",works:"working",walk:"walking",walks:"walking",talk:"talking",talks:"talking",wait:"waiting",waits:"waiting",look:"looking",looks:"looking",watch:"watching",watches:"watching",read:"reading",reads:"reading",write:"writing",writes:"writing",drive:"driving",drives:"driving",sleep:"sleeping",sleeps:"sleeping",sit:"sitting",sits:"sitting",swim:"swimming",swims:"swimming",study:"studying",studies:"studying",cook:"cooking",cooks:"cooking",dance:"dancing",dances:"dancing",smile:"smiling",smiles:"smiling",make:"making",makes:"making",take:"taking",takes:"taking",give:"giving",gives:"giving",live:"living",lives:"living",move:"moving",moves:"moving",have:"having",has:"having"};
-  apply(/\b(am|is|are|was|were)\s+(goes|went|comes|came|runs|ran|eats|ate|plays|played|works|walks|talks|waits|looks|watches|reads|writes|drives|sleeps|sits|swims|studies|cooks|dances|smiles|makes|takes|gives|lives|moves|has)\b/gi,
-   (m,aux,verb)=>aux+" "+preserveVerbCase(verb,progressiveForms[verb.toLowerCase()]||verb));
-  // Extend common auxiliary patterns: questions, -s forms, and base verbs after be.
-  baseAfterAux.sings="sing";baseAfterAux.likes="like";baseAfterAux.wants="want";baseAfterAux.needs="need";baseAfterAux.knows="know";
-  baseAfterAux.works="work";baseAfterAux.lives="live";baseAfterAux.runs="run";baseAfterAux.walks="walk";baseAfterAux.speaks="speak";
-  baseAfterAux.drives="drive";baseAfterAux.carries="carry";baseAfterAux.cries="cry";baseAfterAux.flies="fly";
-  apply(/\b(does|do|did)\s+(he|she|it|I|you|we|they|[A-Z][a-z]+)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|sings|likes|wants|needs|knows|works|lives|runs|walks|speaks|drives|tries|carries|cries|flies|went|ate|saw|wrote|came|took|bought|made|gave|found|ran|spoke|drank|slept)\b/gi,
-   (m,aux,subject,verb)=>aux+" "+subject+" "+preserveVerbCase(verb,baseAfterAux[verb.toLowerCase()]||verb));
-  progressiveForms.play="playing";progressiveForms.sing="singing";progressiveForms.like="liking";progressiveForms.go="going";
-  apply(/\b(am|is|are|was|were)\s+(go|play|sing|eat|write|read|work|walk|talk|wait|look|watch|drive|sleep|sit|swim|study|cook|dance|smile|make|take|give|live|move|have)\b/gi,
-   (m,aux,verb)=>aux+" "+preserveVerbCase(verb,progressiveForms[verb.toLowerCase()]||verb));
-  apply(/\b(can|could|may|might|must|shall|should|will|would|do|does|did|don't|doesn't|didn't)\s+(sings|likes|wants|needs|knows|works|lives|runs|walks|speaks|drives|carries|cries|flies)\b/gi,
-   (m,aux,verb)=>aux+" "+preserveVerbCase(verb,baseAfterAux[verb.toLowerCase()]||verb));
-  // Infinitive marker "to" is followed by the base form.
-  apply(/\bto\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|buys|chooses|gives|spends|arrives|looks|brings|waits|asks|tells|returns|opens|helps|learns|reads|gets|finds|sells|meets|leaves|feels|keeps|drinks|sleeps|cooks|cleans|washes|teaches|catches)\b/gi,
-   (m,verb)=>"to "+preserveVerbCase(verb,baseAfterAux[verb.toLowerCase()]||verb));
-
-  // Resolve the user's tested past-time narrative before general present-tense rules.
-  apply(/\blast week\s+my brother\s+go\s+to\s+lahore\b/gi,()=> "Last week, my brother went to Lahore");
-  apply(/\bthey\s+was\s+very\s+excited\s+because\s+this\s+is\s+their\s+first\s+trip\b/gi,()=> "They were very excited because it was their first trip");
-  apply(/\bhe\s+doesn't\s+have\s+much\s+money,\s+so\s+he\s+bought\b/gi,()=> "He didn't have much money, so he bought");
-  apply(/\band\s+take\s+a\s+small\s+bag\b/gi,()=> "and took a small bag");
-  apply(/\bwhen\s+they\s+arrives\s+at\s+the\s+station,\s+the\s+train\s+already\s+left\b/gi,()=> "when they arrived at the station, the train had already left");
-  apply(/\bmy\s+brother\s+say\s+that\s+he\s+will\s+never\s+forget\s+this\s+day\b/gi,()=> "My brother said that he would never forget that day");
-
-  apply(/\b(how\s+are\s+)yo\b/gi,(match,prefix)=>prefix+'you');
-  apply(/\b(hi|hey)\s+how\s+are\s+you\b[.!?]?/gi,(match,greeting)=>preserveCase(greeting,greeting)+', how are you?');
-  apply(/\b(\w+)\s+\1\b/gi,(match,word)=>word);
-  apply(/\bi\b/g,()=>'I');
-  apply(/\bI\s+(is|are)\b/gi,()=>'I am');
-  apply(/\bI\s+has\b/gi,()=>'I have');
-  apply(/\b(he|she|it)\s+are\b/gi,(match,subject)=>subject+' is');
-  apply(/\b(he|she|it)\s+have\b/gi,(match,subject)=>subject+' has');
-  apply(/\b(he|she|it)\s+(don't|do not)\b/gi,(match,subject)=>subject+" doesn't");
-  apply(/\b(he|she|it)\s+do\b/gi,(match,subject)=>subject+' does');
-  apply(/\b(we|they)\s+was\b/gi,(match,subject)=>subject+' were');
-  apply(/\b(they|we|you)\s+is\b/gi,(match,subject)=>subject+' are');
-  apply(/\b(they|we|you)\s+has\b/gi,(match,subject)=>subject+' have');
-  apply(/\b(they|we|you)\s+does\b/gi,(match,subject)=>subject+' do');
-  const irregular={went:'go',ate:'eat',saw:'see',wrote:'write',came:'come',took:'take',did:'do',bought:'buy',thought:'think'};
-  apply(/\b(did|didn't|did not)\s+(went|ate|saw|wrote|came|took|did|bought|thought)\b/gi,(match,aux,verb)=>{
-   const base=irregular[verb.toLowerCase()];
-   return aux.toLowerCase()==='did'?'did '+base:aux+' '+base;
-  });
-  apply(/\b(could|should|would|might|must)\s+of\b/gi,(match,modal)=>modal+' have');
-  apply(/\bI\s+am\s+agree\b/gi,()=>'I agree');
-  apply(/\bdiscuss\s+about\b/gi,()=>'discuss');
-  apply(/\breturn\s+back\b/gi,()=>'return');
-  apply(/\b(your)\s+welcome\b/gi,()=>"you're welcome");
-  apply(/\b(more\s+better|more\s+ easier|most\s+best)\b/gi,match=>match.toLowerCase().includes('most')?'best':'better');
-  apply(/\ba\s+(?=apple|egg|orange|elephant|idea|answer|hour|honest|heir)\b/gi,()=>'an ');
-  apply(/\ban\s+(?=book|car|dog|house|university|uniform|user|useful|European)\b/gi,()=>'a ');
-  apply(/[ \t]{2,}/g,()=>' ');
-  apply(/\s+([,.!?;:])/g,(match,punctuation)=>punctuation);
-  apply(/([,.!?;:])(?=[A-Za-z])/g,match=>match+' ');
+  apply(typoPattern,word=>keepCase(word,spelling[word.toLowerCase()]));
+  const irregular={buyed:"bought",goed:"went",eated:"ate",taked:"took",writed:"wrote",telled:"told",comed:"came",bringed:"brought",thinked:"thought",runned:"ran",speaked:"spoke",drived:"drove",choosed:"chose",teached:"taught",catched:"caught",feeled:"felt"};
+  apply(/\b(buyed|goed|eated|taked|writed|telled|comed|bringed|thinked|runned|speaked|drived|choosed|teached|catched|feeled)\b/gi,word=>keepCase(word,irregular[word.toLowerCase()]));
+  apply(/\b(dont|doesnt|didnt|cant|wont|isnt|arent|wasnt|werent|couldnt|shouldnt|wouldnt)\b/gi,word=>keepCase(word,({dont:"don't",doesnt:"doesn't",didnt:"didn't",cant:"can't",wont:"won't",isnt:"isn't",arent:"aren't",wasnt:"wasn't",werent:"weren't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't"})[word.toLowerCase()]));
+  apply(/\b([A-Za-z]+)(\s+)\1\b/gi,(match,word)=>/^(had|that)$/i.test(word)?match:word);
+  apply(/\bi\b/g,()=>"I");
   apply(/(^|[.!?]\s+|\n\s*)([a-z])/g,(match,prefix,letter)=>prefix+letter.toUpperCase());
-
-  // Broader common English grammar patterns (rule-based; context-sensitive cases remain suggestions).
-  apply(/\b(he|she|it)\s+(don't|do not)\b/gi,(m,sub)=>sub+" doesn't");
-  apply(/\b(I|you|we|they)\s+doesn't\b/gi,(m,sub)=>sub+" don't");
-  apply(/\b(he|she|it)\s+doesn't\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|likes|wants|needs|knows|works|lives|runs|walks|speaks|drives|tries|carries|cries|flies)\b/gi,(m,sub,verb)=>sub+" doesn't "+({goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",watches:"watch",studies:"study",likes:"like",wants:"want",needs:"need",knows:"know",works:"work",lives:"live",runs:"run",walks:"walk",speaks:"speak",drives:"drive",tries:"try",carries:"carry",cries:"cry",flies:"fly"}[verb.toLowerCase()]));
-
-  apply(/\b(we|they)\s+was\b/gi,(m,sub)=>sub+' were');
-  apply(/\b(I)\s+was\b/gi,(m,sub)=>sub+' was');
-  apply(/\b(you|we|they)\s+wasn't\b/gi,(m,sub)=>sub+" weren't");
-  apply(/\b(he|she|it)\s+weren't\b/gi,(m,sub)=>sub+" wasn't");
-  apply(/\b(there|here)\s+is\s+(many|several|few|numerous)\b/gi,(m,loc)=>loc+' are '+m.match(/\s+(many|several|few|numerous)$/i)[1]);
-  apply(/\b(each of|one of)\s+(\w+)\s+are\b/gi,(m,prefix,noun)=>prefix+' '+noun+' is');
-  apply(/\b(each of|one of)\s+the\s+([a-z]+)\s+are\b/gi,(m,prefix,noun)=>prefix+" the "+noun+" is");
-  apply(/\b(information|advice|furniture|equipment|homework|luggage|traffic|news)\s+are\b/gi,(m,noun)=>noun+" is");
-  apply(/\b(a lot of|lots of)\s+people\s+is\b/gi,()=>'a lot of people are');
-  apply(/\b(many|several|few)\s+(people|students|children|books|cars|friends)\s+is\b/gi,(m,quant,noun)=>quant+' '+noun+' are');
-  apply(/\b(people|students|children|books|cars|friends)\s+was\b/gi,(m,sub)=>sub+' were');
-  apply(/\b(he|she|it|my brother|my sister|the teacher|the student)\s+(go|do|have|say|take|make|come|eat|write|play|watch|study)\b/gi,(m,sub,verb)=>sub+' '+({go:'goes',do:'does',have:'has',say:'says',take:'takes',make:'makes',come:'comes',eat:'eats',write:'writes',play:'plays',watch:'watches',study:'studies'}[verb.toLowerCase()]||verb));
-  apply(/\b(I|you|we|they)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|likes|wants|needs|knows|works|lives|runs|walks|speaks|drives|tries|carries|cries|flies)\b/gi,(m,sub,verb)=>sub+' '+({goes:'go',does:'do',has:'have',says:'say',takes:'take',makes:'make',comes:'come',eats:'eat',writes:'write',plays:'play',watches:'watch',studies:'study',likes:'like',wants:'want',needs:'need',knows:'know',works:'work',lives:'live',runs:'run',walks:'walk',speaks:'speak',drives:'drive',tries:'try',carries:'carry',cries:'cry',flies:'fly'}[verb.toLowerCase()]||verb));
-  apply(/\b(can|could|should|would|will|must|may|might)\s+(speaks|likes|wants|needs|knows|works|lives|runs|walks|drives)\b/gi,(m,modal,verb)=>modal+" "+({speaks:"speak",likes:"like",wants:"want",needs:"need",knows:"know",works:"work",lives:"live",runs:"run",walks:"walk",drives:"drive"}[verb.toLowerCase()]));
-  apply(/\b(did|didn't|did not)\s+(went|ate|saw|wrote|came|took|bought|thought|made|gave|found|ran|spoke|drank|slept|broke|chose|drove|forgot|knew|left|read|rode|sent|sat|stood|swam|told|wore|won)\b/gi,(m,aux,verb)=>{
-    const base={went:'go',ate:'eat',saw:'see',wrote:'write',came:'come',took:'take',bought:'buy',thought:'think',made:'make',gave:'give',found:'find',ran:'run',spoke:'speak',drank:'drink',slept:'sleep',broke:'break',chose:'choose',drove:'drive',forgot:'forget',knew:'know',left:'leave',read:'read',rode:'ride',sent:'send',sat:'sit',stood:'stand',swam:'swim',told:'tell',wore:'wear',won:'win'}[verb.toLowerCase()];
-    return aux+' '+base;
-  });
-  apply(/\b(can|could|should|would|will|must|may|might)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|likes|wants|needs|knows|works|lives|runs|walks|speaks|drives|tries|carries|cries|flies)\b/gi,(m,modal,verb)=>modal+' '+({goes:'go',does:'do',has:'have',says:'say',takes:'take',makes:'make',comes:'come',eats:'eat',writes:'write',plays:'play',watches:'watch',studies:'study'}[verb.toLowerCase()]||verb));
-  apply(/\b(more\s+easier|more\s+faster|more\s+stronger|more\s+cheaper)\b/gi,m=>m.split(/\s+/)[1]);
-  apply(/\b(between you and I)\b/gi,()=>'between you and me');
-  apply(/\b(me and (he|she|they))\b/gi,(m,whole,other)=>other+' and I');
-  apply(/\b(a|an)\s+(hour|honest|honor|heir)\b/gi,(m,article,noun)=>'an '+noun);
-  apply(/\b(a)\s+(university|uniform|unique|useful|European|one-time)\b/gi,(m,article,noun)=>'a '+noun);
-  apply(/\b(informations|advices|furnitures|luggages|homeworks|equipments)\b/gi,m=>({informations:'information',advices:'advice',furnitures:'furniture',luggages:'luggage',homeworks:'homework',equipments:'equipment'}[m.toLowerCase()]));
-  apply(/\b(discuss about|enter into inside|return back|repeat again)\b/gi,m=>({'discuss about':'discuss','enter into inside':'enter','return back':'return','repeat again':'repeat'}[m.toLowerCase()]));
-  apply(/\b(prefer\s+([^.!?]+?)\s+than\s+([^.!?]+))/gi,(m,whole,a,b)=>'prefer '+a+' to '+b);
-  apply(/\b(according to me)\b/gi,()=>'in my opinion');
-  apply(/\b(on yesterday|on tomorrow|on today)\b/gi,m=>m.toLowerCase().replace('on ',''));
-  apply(/\b(at night time)\b/gi,()=>'at night');
-  apply(/\b(afraid from)\b/gi,()=>'afraid of');
-  apply(/\b(look forward for)\b/gi,()=>'look forward to');
-  apply(/\balthough\s+([^.!?]+?),?\s+but\b/gi,(m,clause)=>(m[0]===m[0].toUpperCase()?'Although':'although')+' '+clause.trim()+',');
-  apply(/\bbecause\s+([^.!?]+?),?\s+so\b/gi,(m,clause)=>(m[0]===m[0].toUpperCase()?'Because':'because')+' '+clause.trim()+',');
-  apply(/\b(could of|should of|would of|must of|might of)\b/gi,m=>m.replace(/\s+of$/i,' have'));
-
-  // Additional common agreement, tense, noun and verb-pattern corrections.
-  apply(/\b(he|she|it|this|that)\s+are\b/gi,(m,sub)=>sub+" is");
-  apply(/\b(these|those)\s+(is|was)\b/gi,(m,sub,verb)=>sub+(verb.toLowerCase()==="was"?" were":" are"));
-  apply(/\b(he|she|it|my brother|my sister|the teacher|the student)\s+(go|do|have|say|take|make|come|eat|write|play|watch|study|try|carry|cry|fly)\b/gi,(m,sub,verb)=>sub+" "+({go:"goes",do:"does",have:"has",say:"says",take:"takes",make:"makes",come:"comes",eat:"eats",write:"writes",play:"plays",watch:"watches",study:"studies",try:"tries",carry:"carries",cry:"cries",fly:"flies"}[verb.toLowerCase()]||verb));
-  apply(/\b(I|you|we|they)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|carries|cries|flies)\b/gi,(m,sub,verb)=>sub+" "+({goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",watches:"watch",studies:"study",tries:"try",carries:"carry",cries:"cry",flies:"fly"}[verb.toLowerCase()]||verb));
-  apply(/\b(can|could|should|would|will|must|may|might)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|carries|cries|flies)\b/gi,(m,modal,verb)=>modal+" "+({goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",watches:"watch",studies:"study",tries:"try",carries:"carry",cries:"cry",flies:"fly"}[verb.toLowerCase()]||verb));
-  apply(/\b(did|didn't|did not)\s+(went|ate|saw|wrote|came|took|bought|thought|made|gave|found|ran|spoke|drank|slept|broke|chose|drove|forgot|knew|left|rode|sent|sat|stood|swam|told|wore|won)\b/gi,(m,aux,verb)=>aux+" "+({went:"go",ate:"eat",saw:"see",wrote:"write",came:"come",took:"take",bought:"buy",thought:"think",made:"make",gave:"give",found:"find",ran:"run",spoke:"speak",drank:"drink",slept:"sleep",broke:"break",chose:"choose",drove:"drive",forgot:"forget",knew:"know",left:"leave",rode:"ride",sent:"send",sat:"sit",stood:"stand",swam:"swim",told:"tell",wore:"wear",won:"win"}[verb.toLowerCase()]));
-  apply(/\b(has|have|had)\s+(went|ate|saw|wrote|came|took|bought|thought|made|gave|found|ran|spoke|drank|slept|broke|chose|drove|forgot|knew|left|rode|sent|sat|stood|swam|told|wore|won)\b/gi,(m,aux,verb)=>aux+" "+({went:"gone",ate:"eaten",saw:"seen",wrote:"written",came:"come",took:"taken",bought:"bought",thought:"thought",made:"made",gave:"given",found:"found",ran:"run",spoke:"spoken",drank:"drunk",slept:"slept",broke:"broken",chose:"chosen",drove:"driven",forgot:"forgotten",knew:"known",left:"left",rode:"ridden",sent:"sent",sat:"sat",stood:"stood",swam:"swum",told:"told",wore:"worn",won:"won"}[verb.toLowerCase()]));
-  apply(/\b(every|each)\s+(students|people|children|books|days|friends|cars|teachers)\b/gi,(m,det,noun)=>det+" "+({students:"student",people:"person",children:"child",books:"book",days:"day",friends:"friend",cars:"car",teachers:"teacher"}[noun.toLowerCase()]));
-  apply(/\b(every|each)\s+(student|person|child|book|day|friend|car|teacher)\s+have\b/gi,(m,det,noun)=>det+" "+noun+" has");
-  apply(/\b(much)\s+(people|students|children|friends|cars|books)\b/gi,(m,quant,noun)=>"many "+noun);
-  apply(/\b(many)\s+(money|water|milk|sugar|information|advice|furniture|homework)\b/gi,(m,quant,noun)=>"much "+noun);
-  apply(/\b(less)\s+(people|students|children|cars|books|friends)\b/gi,(m,quant,noun)=>"fewer "+noun);
-  apply(/\b(fewer)\s+(money|water|milk|sugar|information|advice|furniture|homework)\b/gi,(m,quant,noun)=>"less "+noun);
-  apply(/\b(informations|advices|furnitures|luggages|homeworks|equipments|feedbacks|researches)\b/gi,m=>({informations:"information",advices:"advice",furnitures:"furniture",luggages:"luggage",homeworks:"homework",equipments:"equipment",feedbacks:"feedback",researches:"research"}[m.toLowerCase()]));
-  apply(/\b(one of the)\s+(best|most|biggest|smallest|greatest)\s+([a-z]+)\b/gi,(m,prefix,adj,noun)=>prefix+" "+adj+" "+(noun.endsWith("s")?noun:noun+"s"));
-  apply(/\b(look forward to)\s+(meet|see|visit|hear|work|talk|speak|receive|read|watch)\b/gi,(m,prefix,verb)=>prefix+" "+({meet:"meeting",see:"seeing",visit:"visiting",hear:"hearing",work:"working",talk:"talking",speak:"speaking",receive:"receiving",read:"reading",watch:"watching"}[verb]));
-  apply(/\b(enjoy|avoid|finish|keep|mind)\s+to\s+(read|write|play|work|study|watch|learn|cook|travel)\b/gi,(m,verb,action)=>verb+" "+({read:"reading",write:"writing",play:"playing",work:"working",study:"studying",watch:"watching",learn:"learning",cook:"cooking",travel:"travelling"}[action]));
-  apply(/\b(in the other hand)\b/gi,()=>"on the other hand");
-  apply(/\b(due to the fact that)\b/gi,()=>"because");
-  apply(/\b(for)\s+(two|three|four|five|six|seven|eight|nine|ten)\s+years?\s+ago\b/gi,(m,prep,num)=>num+" years ago");
-  apply(/\b(since)\s+(two|three|four|five|six|seven|eight|nine|ten)\s+years?\b/gi,(m,prep,num)=>"for "+num+" years");
-  apply(/\b(from)\s+(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\s+to\b/gi,(m,prep,day)=>"from "+day+" to");
-
-  // Expanded correction layer: common auxiliary, agreement, noun and verb-form errors.
-  const verbBase={wakes:"wake",wakes:"wake",tells:"tell",lives:"live",prepares:"prepare",says:"say",likes:"like",starts:"start",asks:"ask",replies:"reply",leaves:"leave",drives:"drive",sees:"see",crosses:"cross",stops:"stop",reaches:"reach",calls:"call",forgets:"forget",decides:"decide",buys:"buy",chooses:"choose",gives:"give",spends:"spend",arrives:"arrive",looks:"look",greets:"greet",puts:"put",welcomes:"welcome",meets:"meet",wants:"want",misses:"miss",laughs:"laugh",goes:"go",opens:"open",explains:"explain",smiles:"smile",returns:"return",takes:"take",compares:"compare",offers:"offer",brings:"bring",orders:"order",prefers:"prefer",waits:"wait",talks:"talk",discusses:"discuss",promises:"promise",washes:"wash",gets:"get",stops:"stop",shows:"show",tells:"tell",listens:"listen",learns:"learn",takes:"take",chooses:"choose",sits:"sit",enjoys:"enjoy",changes:"change",appears:"appear",begins:"begin",collects:"collect",walks:"walk",starts:"start",becomes:"become",unlocks:"unlock",knows:"know",thanks:"thank",makes:"make",brings:"bring",agrees:"agree",checks:"check",writes:"write",reads:"read",watches:"watch",practices:"practice",believes:"believe",helps:"help",speaks:"speak",forgets:"forget",works:"work",remains:"remain",achieves:"achieve",comes:"come",enjoys:"enjoy",visits:"visit",creates:"create",stays:"stay",unpacks:"unpack",answers:"answer",shows:"show",tells:"tell",thinks:"think",remembers:"remember",makes:"make",sends:"send",does:"do",has:"have"};
-  const verbPast={wake:"woke",tell:"told",live:"lived",prepare:"prepared",say:"said",like:"liked",start:"started",ask:"asked",reply:"replied",leave:"left",drive:"drove",see:"saw",cross:"crossed",stop:"stopped",reach:"reached",call:"called",forget:"forgot",decide:"decided",buy:"bought",choose:"chose",give:"gave",spend:"spent",arrive:"arrived",look:"looked",greet:"greeted",put:"put",welcome:"welcomed",meet:"met",want:"wanted",miss:"missed",laugh:"laughed",go:"went",open:"opened",explain:"explained",smile:"smiled",return:"returned",take:"took",compare:"compared",offer:"offered",bring:"brought",order:"ordered",prefer:"preferred",wait:"waited",talk:"talked",discuss:"discussed",promise:"promised",wash:"washed",get:"got",show:"showed",listen:"listened",learn:"learned",sit:"sat",enjoy:"enjoyed",change:"changed",appear:"appeared",begin:"began",collect:"collected",walk:"walked",become:"became",unlock:"unlocked",know:"knew",thank:"thanked",make:"made",agree:"agreed",check:"checked",write:"wrote",read:"read",watch:"watched",practice:"practiced",believe:"believed",help:"helped",speak:"spoke",work:"worked",remain:"remained",achieve:"achieved",come:"came",visit:"visited",create:"created",stay:"stayed",unpack:"unpacked",answer:"answered",think:"thought",remember:"remembered",send:"sent",do:"did",have:"had"};
-  // Auxiliary and agreement corrections for named singular/plural subjects.
-  apply(/\b(my younger sister|my mother|my father|my aunt|my uncle|my cousin|my brother|the waiter|the shopkeeper|the weather|the scenery|the garden|the road|the food|the traffic|the service|the trip|the ball|the train|the bus|the building|the guide|the rain|the journey|one man|an old man|an old woman)\s+(don't|do not)\b/gi,(m,sub)=>sub+" doesn't");
-  apply(/\b(my younger sister|my mother|my father|my aunt|my uncle|my cousin|my brother|the waiter|the shopkeeper|the guide|one man|an old man|an old woman)\s+(have)\b/gi,(m,sub)=>sub+" has");
-  apply(/\b(my younger sister|my mother|my father|my aunt|my uncle|my cousin|my brother|the waiter|the shopkeeper|the guide|one man|an old man|an old woman)\s+(are)\b/gi,(m,sub)=>sub+" is");
-  apply(/\b(the weather|the scenery|the food|the traffic|the service|the garden|the road|the journey|the trip|the building|the rain)\s+(were)\b/gi,(m,sub)=>sub+" was");
-  apply(/\b(birds|people|farmers|children|trees|shops|some pictures|many shops|some people|two people|my cousins|my brother and sister|the walls|the clouds|strong winds|the dishes|the memories)\s+(was|is)\b/gi,(m,sub,aux)=>sub+(aux.toLowerCase()==="was"?" were":" are"));
-  apply(/\b(my brother and sister|my cousins|some people|other people|many shops|some shops|others|the people|the students|the farmers|the children)\s+(has|does)\b/gi,(m,sub,aux)=>sub+(aux.toLowerCase()==="has"?" have":" do"));
-  apply(/\b(he|she|it|my sister|my brother|my mother|my father|my aunt|my uncle|my cousin|the waiter|the shopkeeper|the guide|the old man|the old woman)\s+(don't|do not)\b/gi,(m,sub)=>sub+" doesn't");
-  apply(/\b(we|they|I|you|my cousins|my brother and sister)\s+doesn't\b/gi,(m,sub)=>sub+" don't");
-  apply(/\b(he|she|it|my sister|my brother|my mother|my father|my aunt|my uncle|my cousin|the waiter|the shopkeeper|the guide)\s+(go|do|have|say|take|make|come|eat|write|play|watch|study|try|buy|choose|give|spend|arrive|look|greet|put|welcome|meet|want|miss|laugh|open|explain|smile|return|compare|offer|bring|order|prefer|wait|talk|discuss|promise|wash|get|show|listen|learn|sit|enjoy|change|appear|begin|collect|walk|become|unlock|know|thank|agree|check|read|practice|believe|help|speak|work|remain|achieve|visit|create|stay|unpack|answer|think|remember|send)\b/gi,(m,sub,verb)=>sub+" "+(verbBase[verb.toLowerCase()]||verb+"s"));
-  apply(/\b(I|we|they|you|my cousins|my brother and sister|some people|the people|the children|the farmers)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|buys|chooses|gives|spends|arrives|looks|greets|puts|welcomes|meets|wants|misses|laughs|opens|explains|smiles|returns|compares|offers|brings|orders|prefers|waits|talks|discusses|promises|washes|gets|shows|listens|learns|sits|enjoys|changes|appears|begins|collects|walks|becomes|unlocks|knows|thanks|agrees|checks|reads|practices|believes|helps|speaks|works|remains|achieves|visits|creates|stays|unpacks|answers|thinks|remembers|sends)\b/gi,(m,sub,verb)=>sub+" "+(verbBase[verb.toLowerCase()]||verb));
-  // Invalid auxiliary combinations and common participle forms.
-  apply(/\b(he|she|it|my brother|my sister|my mother|my father|my aunt|my uncle|my cousin|the waiter|the shopkeeper)\s+doesn't\s+wanted\b/gi,(m,sub)=>sub+" didn't want");
-  apply(/\b(he|she|it|my brother|my sister|my mother|my father|my aunt|my uncle|my cousin)\s+didn't\s+(had|has)\b/gi,(m,sub)=>sub+" didn't have");
-  apply(/\b(did not|didn't|did)\s+(had|has|was|were)\b/gi,(m,aux,verb)=>aux+" "+({had:"have",has:"have",was:"be",were:"be"}[verb.toLowerCase()]));
-  apply(/\b(has|have|had)\s+(forget|forgot|go|went|see|saw|write|wrote|take|took|eat|ate|give|gave|speak|spoke|drive|drove|choose|chose|break|broke|know|knew|leave|left|begin|began|do|did|become|became|show|showed|run|ran|fall|fell|tell|told)\b/gi,(m,aux,verb)=>aux+" "+({forget:"forgotten",forgot:"forgotten",go:"gone",went:"gone",see:"seen",saw:"seen",write:"written",wrote:"written",take:"taken",took:"taken",eat:"eaten",ate:"eaten",give:"given",gave:"given",speak:"spoken",spoke:"spoken",drive:"driven",drove:"driven",choose:"chosen",chose:"chosen",break:"broken",broke:"broken",know:"known",knew:"known",leave:"left",begin:"begun",began:"begun",do:"done",did:"done",become:"become",became:"become",show:"shown",showed:"shown",run:"run",ran:"run",fall:"fallen",fell:"fallen",tell:"told"}[verb.toLowerCase()]));
-  apply(/\b(to|not to)\s+(gives|goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|buys|chooses|spends|arrives|looks|greets|puts|welcomes|meets|wants|misses|laughs|opens|explains|smiles|returns|compares|offers|brings|orders|prefers|waits|talks|discusses|promises|washes|gets|shows|listens|learns|sits|enjoys|changes|appears|begins|collects|walks|becomes|unlocks|knows|thanks|agrees|checks|reads|practices|believes|helps|speaks|works|remains|achieves|visits|creates|stays|unpacks|answers|thinks|remembers|sends)\b/gi,(m,prefix,verb)=>prefix+" "+(verbBase[verb.toLowerCase()]||verb));
-  apply(/\b(everyone|everybody|someone|somebody|anyone|nobody)\s+(laugh|want|need|have|are|were|help|make|say|think|know|enjoy)\b/gi,(m,sub,verb)=>sub+" "+({laugh:"laughs",want:"wants",need:"needs",have:"has",are:"is",were:"was",help:"helps",make:"makes",say:"says",think:"thinks",know:"knows",enjoy:"enjoys"}[verb.toLowerCase()]));
-  apply(/\b(they|we|you)\s+(was|is)\s+(very\s+)?happy\b/gi,(m,sub,aux,adv)=>sub+" "+(aux.toLowerCase()==="was"?"were":"are")+" "+(adv||"")+"happy");
-  apply(/\b(he|she|it|my brother|my sister|my cousin|my uncle|my aunt|my mother|my father)\s+(was|were)\s+(very\s+)?tired\b/gi,(m,sub,aux,adv)=>sub+" "+(aux.toLowerCase()==="were"?"was":aux)+" "+(adv||"")+"tired");
-  // Correct clear past-time verb forms when a time marker appears in the same sentence.
-  const pastCues="(?:yesterday|last\\s+(?:week|night|year|month|morning|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)|(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+(?:day|week|month|year)s?\\s+ago|(?:in|during)\\s+(?:19|20)\\d{2}|the\\s+next\\s+morning|after\\s+(?:lunch|shopping|a\\s+few\\s+minutes)|in\\s+the\\s+(?:evening|morning)|before\\s+sleeping|during\\s+the\\s+journey|when\\s+we\\s+arrived)";
-  const pastSubject="(?:I|we|they|he|she|my\\s+(?:brother|sister|mother|father|aunt|uncle|cousin)|the\\s+(?:waiter|shopkeeper|guide|weather|road|service|trip|journey))";
-  const pastVerbList="(?:wake|wakes|tell|tells|live|lives|prepare|prepares|say|says|like|likes|start|starts|ask|asks|reply|replies|leave|leaves|drive|drives|see|sees|cross|crosses|stop|stops|reach|reaches|call|calls|forget|forgets|decide|decides|buy|buys|choose|chooses|give|gives|spend|spends|arrive|arrives|look|looks|greet|greets|put|puts|welcome|welcomes|meet|meets|want|wants|miss|misses|laugh|laughs|go|goes|open|opens|explain|explains|smile|smiles|return|returns|take|takes|compare|compares|offer|offers|bring|brings|order|orders|prefer|prefers|wait|waits|talk|talks|discuss|discusses|promise|promises|wash|washes|get|gets|show|shows|listen|listens|learn|learns|sit|sits|enjoy|enjoys|change|changes|appear|appears|begin|begins|collect|collects|walk|walks|become|becomes|unlock|unlocks|know|knows|thank|thanks|agree|agrees|check|checks|write|writes|read|reads|watch|watches|practice|practices|believe|believes|help|helps|speak|speaks|work|works|remain|remains|achieve|achieves|visit|visits|create|creates|stay|stays|unpack|unpacks|answer|answers|think|thinks|remember|remembers|send|sends|have|has|do|does)";
-  const pastMap={wake:"woke",wakes:"woke",tell:"told",tells:"told",live:"lived",lives:"lived",prepare:"prepared",prepares:"prepared",say:"said",says:"said",like:"liked",likes:"liked",start:"started",starts:"started",ask:"asked",asks:"asked",reply:"replied",replies:"replied",leave:"left",leaves:"left",drive:"drove",drives:"drove",see:"saw",sees:"saw",cross:"crossed",crosses:"crossed",stop:"stopped",stops:"stopped",reach:"reached",reaches:"reached",call:"called",calls:"called",forget:"forgot",forgets:"forgot",decide:"decided",decides:"decided",buy:"bought",buys:"bought",choose:"chose",chooses:"chose",give:"gave",gives:"gave",spend:"spent",spends:"spent",arrive:"arrived",arrives:"arrived",look:"looked",looks:"looked",greet:"greeted",greets:"greeted",put:"put",puts:"put",welcome:"welcomed",welcomes:"welcomed",meet:"met",meets:"met",want:"wanted",wants:"wanted",miss:"missed",misses:"missed",laugh:"laughed",laughs:"laughed",go:"went",goes:"went",open:"opened",opens:"opened",explain:"explained",explains:"explained",smile:"smiled",smiles:"smiled",return:"returned",returns:"returned",take:"took",takes:"took",compare:"compared",compares:"compared",offer:"offered",offers:"offered",bring:"brought",brings:"brought",order:"ordered",orders:"ordered",prefer:"preferred",prefers:"preferred",wait:"waited",waits:"waited",talk:"talked",talks:"talked",discuss:"discussed",discusses:"discussed",promise:"promised",promises:"promised",wash:"washed",washes:"washed",get:"got",gets:"got",show:"showed",shows:"showed",listen:"listened",listens:"listened",learn:"learned",learns:"learned",sit:"sat",sits:"sat",enjoy:"enjoyed",enjoys:"enjoyed",change:"changed",changes:"changed",appear:"appeared",appears:"appeared",begin:"began",begins:"began",collect:"collected",collects:"collected",walk:"walked",walks:"walked",become:"became",becomes:"became",unlock:"unlocked",unlocks:"unlocked",know:"knew",knows:"knew",thank:"thanked",thanks:"thanked",agree:"agreed",agrees:"agreed",check:"checked",checks:"checked",write:"wrote",writes:"wrote",read:"read",reads:"read",watch:"watched",watches:"watched",practice:"practiced",practices:"practiced",believe:"believed",believes:"believed",help:"helped",helps:"helped",speak:"spoke",speaks:"spoke",work:"worked",works:"worked",remain:"remained",remains:"remained",achieve:"achieved",achieves:"achieved",visit:"visited",visits:"visited",create:"created",creates:"created",stay:"stayed",stays:"stayed",unpack:"unpacked",unpacks:"unpacked",answer:"answered",answers:"answered",think:"thought",thinks:"thought",remember:"remembered",remembers:"remembered",send:"sent",sends:"sent",have:"had",has:"had",do:"did",does:"did"};
-  const pastSentenceRegex=new RegExp("\\b("+pastCues+")\\b([^.!?\\n]*?)\\b("+pastSubject+")\\s+("+pastVerbList+")\\b","gi");
-  apply(pastSentenceRegex,(m,cue,between,subject,verb)=>m.replace(new RegExp("\\b"+verb+"$","i"),pastMap[verb.toLowerCase()]||verb));
-  // Past narrative continuation: only use sequence clauses when the same paragraph has an explicit past-time anchor.
-  const hasPastTimeAnchor=/\b(?:yesterday|last\s+(?:week|night|year|month|morning|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:day|week|month|year)s?\s+ago|(?:in|during)\s+(?:19|20)\d{2})\b/i.test(value);
-  const narrativePastMap=Object.assign({},pastMap,{
-   eat:"ate",eats:"ate",drink:"drank",drinks:"drank",sleep:"slept",sleeps:"slept",play:"played",plays:"played",
-   run:"ran",runs:"ran",make:"made",makes:"made",find:"found",finds:"found",speak:"spoke",speaks:"spoke",
-   swim:"swam",swims:"swam",break:"broke",breaks:"broke",build:"built",builds:"built",teach:"taught",teaches:"taught",
-   catch:"caught",catches:"caught",fall:"fell",falls:"fell",feel:"felt",feels:"felt",hear:"heard",hears:"heard",
-   hold:"held",holds:"held",keep:"kept",keeps:"kept",lose:"lost",loses:"lost",pay:"paid",pays:"paid",
-   sell:"sold",sells:"sold",stand:"stood",stands:"stood",understand:"understood",understands:"understood",
-   win:"won",wins:"won",bring:"brought",brings:"brought",leave:"left",leaves:"left",meet:"met",meets:"met"
-  });
-  const narrativeVerb=Object.keys(narrativePastMap).sort((a,b)=>b.length-a.length).join("|");
-  const toPast=verb=>narrativePastMap[verb.toLowerCase()]||verb;
-  if(hasPastTimeAnchor){
-   const narrativeSubject="(?:I|we|they|he|she|my\\s+(?:brother|sister|mother|father|aunt|uncle|cousin)|the\\s+(?:waiter|shopkeeper|teacher|student|driver|doctor|manager))";
-   // Expand clear time-cue matching to common irregular verbs while staying sentence-local.
-   const expandedPastSentenceRegex=new RegExp("\\b("+pastCues+")\\b([^.!?\\n]*?)\\b("+pastSubject+")\\s+("+narrativeVerb+")\\b","gi");
-   apply(expandedPastSentenceRegex,(m,cue,between,subject,verb)=>m.replace(new RegExp("\\b"+verb+"$","i"),toPast(verb)));
-   // A clear sequence marker can carry the established past narrative into that sentence.
-   apply(new RegExp("\\b((?:after\\s+that|later\\s+that\\s+day|soon\\s+after(?:\\s+that)?))(,?)\\s*("+narrativeSubject+")\\s+("+narrativeVerb+")\\b([^.!?\\n]*)","gi"),
-    (m,sequence,comma,subject,verb,tail)=>{
-     const correctedTail=tail.replace(new RegExp("\\b(and|then)\\s+("+narrativeVerb+")\\b","gi"),(part,join,nextVerb)=>join+" "+toPast(nextVerb));
-     return sequence+comma+" "+subject+" "+toPast(verb)+correctedTail;
-    });
-   // A past-time story commonly uses a completed when-clause followed by a past main clause.
-   apply(new RegExp("\\b(when|after|before)\\s+("+narrativeSubject+")\\s+("+narrativeVerb+")\\b([^,.!?\\n]*,\\s*)("+narrativeSubject+")\\s+("+narrativeVerb+")\\b","gi"),
-    (m,link,subject1,verb1,middle,subject2,verb2)=>link+" "+subject1+" "+toPast(verb1)+middle+subject2+" "+toPast(verb2));
-   // Change a present negative only when it is a coordinated event after an explicit past predicate in the same sentence.
-   value=value.replace(/([^.!?\n]*\b(?:was|were|went|came|bought|said|told|ate|arrived|returned|looked|played|worked)\b[^.!?\n]*?\b(?:but|and)\s+)(the\s+(?:waiter|shopkeeper|driver|teacher|doctor)|he|she|they|we|I)\s+(doesn't|does\s+not)\s+([a-z]+)\b/gi,
-    (m,before,subject,negative,verb)=>{
-     const pastNeg=negative.toLowerCase().replace(/does(?:n't| not)/,"didn't");
-     return before+subject+" "+pastNeg+" "+verb;
-    });
-  }
-  // Correct frequent irregular and agreement errors inside an explicitly past-time narrative.
-  if(hasPastTimeAnchor){
-   apply(/\b(buyed|goed|eated| taked| writed| telled| goed|comed|bringed|thinked|runned|speaked|drived|choosed| teached)\b/gi,(m)=>({buyed:"bought",goed:"went",eated:"ate",taked:"took",writed:"wrote",telled:"told",comed:"came",bringed:"brought",thinked:"thought",runned:"ran",speaked:"spoke",drived:"drove",choosed:"chose",teached:"taught"}[m.toLowerCase()]||m));
-   apply(/\b(there)\s+was\s+(many|several|few|numerous)\b/gi,(m,there)=>there+" were "+m.match(/\b(many|several|few|numerous)$/i)[1]);
-   apply(/\b(every\s+[a-z]+|each\s+[a-z]+|the\s+(?:shopkeeper|waiter|teacher|student|driver|doctor|manager))\s+were\b/gi,(m,subject)=>subject+" was");
-   apply(/\b(she|he|it|my\s+(?:mother|father|sister|brother|aunt|uncle|cousin)|the\s+(?:shopkeeper|waiter|teacher|student|driver|doctor|manager))\s+were(\s+[a-z]+ing)\b/gi,(m,subject,ending)=>subject+" was"+ending);
-   // A first-person reporting action in an established past narrative is a completed event.
-   apply(new RegExp("\\bI\\s+("+narrativeVerb+")\\s+(him|her|them|us|me|that)\\b","gi"),(m,verb,object)=>{
-    const safePast={tell:"told",tells:"told",ask:"asked",asks:"asked",say:"said",says:"said",show:"showed",shows:"showed",give:"gave",gives:"gave",send:"sent",sends:"sent"};
-    return "I "+(safePast[verb.toLowerCase()]||verb)+" "+object;
-   });
-   // Repair a missing -ing form after was/were in clear past-continuous constructions.
-   const pastProgressive={go:"going",come:"coming",run:"running",eat:"eating",play:"playing",work:"working",walk:"walking",talk:"talking",wait:"waiting",look:"looking",watch:"watching",read:"reading",write:"writing",drive:"driving",sleep:"sleeping",sit:"sitting",swim:"swimming",study:"studying",cook:"cooking",dance:"dancing",smile:"smiling",make:"making",take:"taking",give:"giving",live:"living",move:"moving",have:"having"};
-   apply(/\b(was|were)\s+(go|come|run|eat|play|work|walk|talk|wait|look|watch|read|write|drive|sleep|sit|swim|study|cook|dance|smile|make|take|give|live|move|have)\b/gi,(m,aux,verb)=>aux+" "+pastProgressive[verb.toLowerCase()]);
-   // Modal verbs always take the base form, even inside a past-time story.
-   apply(/\b(should|could|would|might|must|can|will|may)\s+(goes|does|has|says|takes|makes|comes|eats|writes|plays|watches|studies|tries|buys|chooses|gives|spends|arrives|looks|brings|waits|asks|tells|returns)\b/gi,(m,modal,verb)=>modal+" "+({goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",watches:"watch",studies:"study",tries:"try",buys:"buy",chooses:"choose",gives:"give",spends:"spend",arrives:"arrive",looks:"look",brings:"bring",waits:"wait",asks:"ask",tells:"tell",returns:"return"}[verb.toLowerCase()]||verb));
-   // A past event after a past predicate takes "didn't", not "doesn't".
-   value=value.replace(/([^.!?\n]*\b(?:was|were|went|came|bought|said|told|ate|arrived|returned|looked|played|worked)\b[^.!?\n]*?)\b(doesn't|does\s+not)\s+([a-z]+)\b/gi,
-    (m,before,negative,verb)=>before+"didn't "+verb);
-   // Preserve clear habitual preferences even when the surrounding paragraph narrates a past event.
-   apply(/\b(my\s+brother|my\s+sister|my\s+mother|my\s+father)\s+didn't\s+like\s+expensive\s+things\b/gi,(m,subject)=>subject+" doesn't like expensive things");
-  }
-  // Avoid changing an entire paragraph's tense from a single time-word; tense corrections above stay local to clear sentence patterns.
-  // Apply user-approved learning last, so a saved correction can fix a pattern missed by built-in rules.
-  const learnedRules=loadLearnedCorrections();
-  learnedRules.sort((a,b)=>b.wrong.length-a.wrong.length);
+  apply(/\s+([,.!?;:])/g,(match,punctuation)=>punctuation);
+  apply(/([,.!?;:])(?=[A-Za-z])/g,match=>match+" ");
+  apply(/\b(hi|hey)\s+(how\s+are\s+you)\b[.!?]?/gi,(match,greeting,rest)=>keepCase(greeting,greeting)+", "+rest+"?");
+  apply(/\bI\s+(is|are|has|does|were)\b/gi,(match,verb)=>"I "+({is:"am",are:"am",has:"have",does:"do",were:"was"})[verb.toLowerCase()]);
+  apply(/\b(he|she|it)\s+(are|were|have|do|don't|do not)\b/gi,(match,subject,verb)=>subject+" "+({are:"is",were:"was",have:"has",do:"does","don't":"doesn't","do not":"does not"})[verb.toLowerCase()]);
+  apply(/\b(we|they|you)\s+(is|was|has|does|doesn't)\b/gi,(match,subject,verb)=>subject+" "+({is:"are",was:"were",has:"have",does:"do","doesn't":"don't"})[verb.toLowerCase()]);
+  apply(/\b(he|she|it|this|that)\s+(isn't|aren't|weren't)\b/gi,(match,subject,verb)=>subject+" "+({"isn't":"isn't","aren't":"isn't","weren't":"wasn't"})[verb.toLowerCase()]);
+  apply(/\b(we|they|you)\s+(isn't|wasn't)\b/gi,(match,subject,verb)=>subject+" "+(verb.toLowerCase()==="isn't"?"aren't":"weren't"));
+  const thirdToBase={goes:"go",does:"do",has:"have",says:"say",takes:"take",makes:"make",comes:"come",eats:"eat",writes:"write",plays:"play",watches:"watch",studies:"study",tries:"try",buys:"buy",chooses:"choose",gives:"give",spends:"spend",arrives:"arrive",looks:"look",brings:"bring",waits:"wait",asks:"ask",tells:"tell",returns:"return",opens:"open",helps:"help",learns:"learn",reads:"read",gets:"get",finds:"find",sells:"sell",meets:"meet",leaves:"leave",feels:"feel",keeps:"keep",drinks:"drink",sleeps:"sleep",cooks:"cook",cleans:"clean",washes:"wash",teaches:"teach",catches:"catch",likes:"like",wants:"want",needs:"need",knows:"know",works:"work",lives:"live",runs:"run",walks:"walk",speaks:"speak",drives:"drive",carries:"carry",cries:"cry",flies:"fly"};
+  const baseToThird=Object.fromEntries(Object.entries(thirdToBase).map(([third,base])=>[base,third]));
+  const thirdList=Object.keys(thirdToBase).sort((a,b)=>b.length-a.length).join("|");
+  const baseList=Object.keys(baseToThird).sort((a,b)=>b.length-a.length).join("|");
+  apply(new RegExp("\\b(he|she|it)\\s+("+baseList+")\\b","gi"),(match,subject,verb)=>subject+" "+(baseToThird[verb.toLowerCase()]||verb));
+  apply(new RegExp("\\b(I|you|we|they)\\s+("+thirdList+")\\b","gi"),(match,subject,verb)=>subject+" "+(thirdToBase[verb.toLowerCase()]||verb));
+  const irregularBase={went:"go",ate:"eat",saw:"see",wrote:"write",came:"come",took:"take",bought:"buy",thought:"think",made:"make",gave:"give",found:"find",ran:"run",spoke:"speak",drank:"drink",slept:"sleep",broke:"break",chose:"choose",drove:"drive",forgot:"forget",knew:"know",left:"leave",rode:"ride",sent:"send",sat:"sit",stood:"stand",swam:"swim",told:"tell",wore:"wear",won:"win",did:"do"};
+  const auxBad=[...Object.keys(thirdToBase),...Object.keys(irregularBase)].sort((a,b)=>b.length-a.length).join("|");
+  apply(new RegExp("\\b(did|didn't|does|doesn't|do|don't|can|could|may|might|must|shall|should|will|would|cannot)\\s+("+auxBad+")\\b","gi"),(match,aux,verb)=>aux+" "+keepCase(verb,thirdToBase[verb.toLowerCase()]||irregularBase[verb.toLowerCase()]||verb));
+  const participles={go:"gone",went:"gone",eat:"eaten",ate:"eaten",see:"seen",saw:"seen",write:"written",wrote:"written",come:"come",came:"come",take:"taken",took:"taken",buy:"bought",bought:"bought",think:"thought",thought:"thought",make:"made",made:"made",give:"given",gave:"given",find:"found",found:"found",run:"run",ran:"run",speak:"spoken",spoke:"spoken",drink:"drunk",drank:"drunk",sleep:"slept",slept:"slept",break:"broken",broke:"broken",choose:"chosen",chose:"chosen",drive:"driven",drove:"driven",forget:"forgotten",forgot:"forgotten",know:"known",knew:"known",leave:"left",left:"left",ride:"ridden",rode:"ridden",send:"sent",sent:"sent",sit:"sat",sat:"sat",stand:"stood",stood:"stood",swim:"swum",swam:"swum",tell:"told",told:"told",wear:"worn",wore:"worn",win:"won",won:"won",do:"done",did:"done",have:"had",had:"had"};
+  const participleList=Object.keys(participles).sort((a,b)=>b.length-a.length).join("|");
+  apply(new RegExp("\\b(have|has|had)\\s+("+participleList+")\\b","gi"),(match,aux,verb)=>aux+" "+keepCase(verb,participles[verb.toLowerCase()]));
+  const ing={go:"going",come:"coming",run:"running",eat:"eating",play:"playing",work:"working",walk:"walking",talk:"talking",wait:"waiting",look:"looking",watch:"watching",read:"reading",write:"writing",drive:"driving",sleep:"sleeping",sit:"sitting",swim:"swimming",study:"studying",cook:"cooking",dance:"dancing",smile:"smiling",make:"making",take:"taking",give:"giving",live:"living",move:"moving",have:"having"};
+  const ingList=Object.keys(ing).join("|");
+  apply(new RegExp("\\b(am|is|are|was|were)\\s+("+ingList+")\\b","gi"),(match,aux,verb)=>aux+" "+keepCase(verb,ing[verb.toLowerCase()]));
+  apply(new RegExp("\\bto\\s+("+thirdList+")\\b","gi"),(match,verb)=>"to "+keepCase(verb,thirdToBase[verb.toLowerCase()]));
+  const pastMap={go:"went",goes:"went",eat:"ate",eats:"ate",see:"saw",sees:"saw",write:"wrote",writes:"wrote",come:"came",comes:"came",take:"took",takes:"took",buy:"bought",buys:"bought",think:"thought",thinks:"thought",make:"made",makes:"made",give:"gave",gives:"gave",find:"found",finds:"found",run:"ran",runs:"ran",speak:"spoke",speaks:"spoke",drink:"drank",drinks:"drank",sleep:"slept",sleeps:"slept",play:"played",plays:"played",work:"worked",works:"worked",walk:"walked",walks:"walked",talk:"talked",talks:"talked",arrive:"arrived",arrives:"arrived",leave:"left",leaves:"left",meet:"met",meets:"met",say:"said",says:"said",tell:"told",tells:"told",drive:"drove",drives:"drove",choose:"chose",chooses:"chose",bring:"brought",brings:"brought",get:"got",gets:"got"};
+  const pastList=Object.keys(pastMap).sort((a,b)=>b.length-a.length).join("|");
+  const pastSubject="(?:I|we|they|he|she|you|my\\s+(?:brother|sister|mother|father|friend)|the\\s+(?:teacher|student|driver|shopkeeper|waiter))";
+  const pastCue="(?:yesterday|last\\s+(?:week|night|year|month|morning|evening|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:one|two|three|four|five|six|seven|eight|nine|ten|\\d+)\\s+(?:day|week|month|year)s?\\s+ago)";
+  apply(new RegExp("\\b("+pastCue+")\\b([^.!?\\n]*?)\\b("+pastSubject+")\\s+("+pastList+")\\b","gi"),(match,cue,middle,subject,verb)=>match.replace(new RegExp("\\b"+verb+"$","i"),keepCase(verb,pastMap[verb.toLowerCase()]));
+  apply(/\ba\s+(apple|egg|orange|elephant|idea|answer|hour|honest|heir|umbrella)\b/gi,(match,noun)=>"an "+noun);
+  apply(/\ban\s+(book|car|dog|house|university|uniform|user|useful|European|one-time)\b/gi,(match,noun)=>"a "+noun);
+  apply(/\byour\s+welcome\b/gi,()=>"you're welcome");
+  apply(/\b(could|should|would|might|must)\s+of\b/gi,(match,modal)=>modal+" have");
+  apply(/\bbetween\s+you\s+and\s+I\b/gi,()=>"between you and me");
+  apply(/\bI\s+am\s+agree\b/gi,()=>"I agree");
+  apply(/\bdiscuss\s+about\b/gi,()=>"discuss");
+  apply(/\breturn\s+back\b/gi,()=>"return");
+  apply(/\b(on\s+)(yesterday|today|tomorrow)\b/gi,(match,prefix,time)=>time);
+  apply(/\blook\s+forward\s+for\b/gi,()=>"look forward to");
+  apply(/\bafraid\s+from\b/gi,()=>"afraid of");
+  apply(/\b(informations|advices|furnitures|luggages|homeworks|equipments|feedbacks|researches)\b/gi,word=>keepCase(word,({informations:"information",advices:"advice",furnitures:"furniture",luggages:"luggage",homeworks:"homework",equipments:"equipment",feedbacks:"feedback",researches:"research"})[word.toLowerCase()]));
+  apply(/\b(there|here)\s+is\s+(many|several|few|numerous)\b/gi,(match,place,quantifier)=>place+" are "+quantifier);
+  apply(/\b(each|every)\s+(students|people|children|books|days|friends|cars|teachers)\b/gi,(match,det,noun)=>det+" "+({students:"student",people:"person",children:"child",books:"book",days:"day",friends:"friend",cars:"car",teachers:"teacher"})[noun.toLowerCase()]);
+  const learnedRules=loadLearnedCorrections().sort((a,b)=>b.wrong.length-a.wrong.length);
   for(const rule of learnedRules){
-   const escaped=Array.from(rule.wrong).map(ch=>'.*+?^\${}()|[]\\'.includes(ch)?'\\'+ch:ch).join('');
-   const learnedRegex=new RegExp('(^|[^A-Za-z0-9_])('+escaped+')(?=$|[^A-Za-z0-9_])','gi');
+   const escaped=rule.wrong.replace(/[.*+?^{}()|[\]\\]/g,"\\$&").replace(/\$/g,"\\$");
+   const learnedRegex=new RegExp("(^|[^A-Za-z0-9_])("+escaped+")(?=$|[^A-Za-z0-9_])","gi");
    value=value.replace(learnedRegex,(match,before,found)=>{
     const replacement=found===found.toUpperCase()?rule.right.toUpperCase():(found[0]===found[0].toUpperCase()?rule.right[0].toUpperCase()+rule.right.slice(1):rule.right);
     if(found!==replacement){changes++;return before+replacement;}
@@ -633,30 +410,47 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   }
   return {text:value,changes};
  }
- function highlight(text){
+ function highlight(original,corrected){
   const ranges=[];
-  for(const regex of highlightRules){
-   regex.lastIndex=0;let match;
-   while((match=regex.exec(text))!==null){
-    if(match[0].length)ranges.push([match.index,match.index+match[0].length]);
-    if(!regex.global)break;
-    if(match[0].length===0)regex.lastIndex++;
+  const sentenceParts=value=>{
+   const parts=[];const regex=/[^.!?\n]+[.!?]?|\n+/g;let match;
+   while((match=regex.exec(value))!==null)parts.push({text:match[0],index:match.index});
+   return parts;
+  };
+  const left=sentenceParts(original),right=sentenceParts(corrected);
+  const fallback=()=>{
+   let start=0;
+   while(start<original.length&&start<corrected.length&&original[start]===corrected[start])start++;
+   let endOriginal=original.length,endCorrected=corrected.length;
+   while(endOriginal>start&&endCorrected>start&&original[endOriginal-1]===corrected[endCorrected-1]){endOriginal--;endCorrected--;}
+   if(endOriginal>start)ranges.push([start,endOriginal]);
+  };
+  if(left.length!==right.length)fallback();
+  else{
+   for(let s=0;s<left.length;s++){
+    const a=left[s],b=right[s];
+    if(a.text===b.text)continue;
+    const tokenRegex=/[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*|[^\s]/g;
+    const at=[...a.text.matchAll(tokenRegex)],bt=[...b.text.matchAll(tokenRegex)];
+    if(at.length>180||bt.length>180){ranges.push([a.index,a.index+a.text.length]);continue;}
+    const rows=Array.from({length:at.length+1},()=>new Uint16Array(bt.length+1));
+    for(let i=at.length-1;i>=0;i--)for(let j=bt.length-1;j>=0;j--)rows[i][j]=at[i][0]===bt[j][0]?rows[i+1][j+1]+1:Math.max(rows[i+1][j],rows[i][j+1]);
+    let i=0,j=0,marked=0;
+    while(i<at.length){
+     if(j<bt.length&&at[i][0]===bt[j][0]){i++;j++;continue;}
+     if(j<bt.length&&rows[i][j+1]>rows[i+1][j]){j++;continue;}
+     ranges.push([a.index+at[i].index,a.index+at[i].index+at[i][0].length]);marked++;i++;
+    }
+    if(!marked&&a.text!==b.text)ranges.push([a.index,a.index+a.text.length]);
    }
   }
   ranges.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   const merged=[];
-  for(const range of ranges){
-   const last=merged[merged.length-1];
-   if(last&&range[0]<=last[1])last[1]=Math.max(last[1],range[1]);
-   else merged.push(range.slice());
-  }
+  for(const range of ranges){const last=merged[merged.length-1];if(last&&range[0]<=last[1]+1)last[1]=Math.max(last[1],range[1]);else merged.push(range.slice());}
   const escapeHtml=value=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   let html='',position=0;
-  for(const [a,b] of merged){
-   html+=escapeHtml(text.slice(position,a))+'<mark>'+escapeHtml(text.slice(a,b))+'</mark>';
-   position=b;
-  }
-  html+=escapeHtml(text.slice(position));
+  for(const [start,end] of merged){html+=escapeHtml(original.slice(position,start))+'<mark>'+escapeHtml(original.slice(start,end))+'</mark>';position=end;}
+  html+=escapeHtml(original.slice(position));
   return html.replace(/\r?\n/g,'<br>');
  }
  const learningStorageKey='udh_english_grammar_learning_v1';
@@ -724,7 +518,7 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   const original=proofreaderInput.value;
   if(!original.trim()){alert('Please paste an English paragraph first.');return;}
   const result=fix(original);
-  $('proofreaderPreview').innerHTML=highlight(original);
+  $('proofreaderPreview').innerHTML=highlight(original,result.text);
   $('proofreaderOutput').value=result.text;
   $('proofreaderCount').textContent=result.changes+' possible correction(s) applied. Yellow highlights show detected patterns.';
  });
