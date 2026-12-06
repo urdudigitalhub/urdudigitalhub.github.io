@@ -420,6 +420,8 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
     return match;
    });
   }
+  // Final punctuation pass: keep common greetings natural and avoid losing the user's original text.
+  apply(/\b(hi|hey|hello)\s+(how\s+are\s+you)\s*[.!?]?/gi,(match,greeting,question)=>keepCase(greeting,greeting)+", "+question+"?");
   return {text:value,changes};
  }
  function highlight(original,corrected){
@@ -513,26 +515,28 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
  const proofreaderInput=$('proofreaderInput');
  const maxProofreaderWords=2000;
  const updateProofreaderWordCount=()=>{
-  const matches=[...proofreaderInput.value.matchAll(/\S+/g)];
-  if(matches.length>maxProofreaderWords){
-   const lastAllowed=matches[maxProofreaderWords-1];
-   proofreaderInput.value=proofreaderInput.value.slice(0,lastAllowed.index+lastAllowed[0].length);
-   proofreaderInput.setSelectionRange(proofreaderInput.value.length,proofreaderInput.value.length);
-  }
   const count=[...proofreaderInput.value.matchAll(/\S+/g)].length;
   const counter=$('proofreaderWordCount');
-  counter.textContent='Words: '+count.toLocaleString()+' / 2,000'+(count>=maxProofreaderWords?' — Limit reached. Clear to start another article.':'');
-  counter.classList.toggle('limit-reached',count>=maxProofreaderWords);
+  counter.textContent='Words: '+count.toLocaleString()+' / 2,000'+(count>maxProofreaderWords?' — Limit exceeded. Your text is محفوظ; shorten it before checking.':count===maxProofreaderWords?' — Maximum reached.':'');
+  counter.classList.toggle('limit-reached',count>maxProofreaderWords);
  };
  proofreaderInput.addEventListener('input',updateProofreaderWordCount);
  updateProofreaderWordCount();
  $('proofreaderCheck').addEventListener('click',()=>{
   const original=proofreaderInput.value;
   if(!original.trim()){alert('Please paste an English paragraph first.');return;}
+  const wordCount=[...original.matchAll(/\S+/g)].length;
+  if(wordCount>maxProofreaderWords){
+   $('proofreaderCount').textContent='Not checked: this checker supports up to 2,000 words per check. Your original text is still محفوظ in the input box; remove some words and try again.';
+   alert('This checker supports up to 2,000 words at a time. Your text has NOT been deleted. Please shorten it and check again.');
+   return;
+  }
   const result=fix(original);
   $('proofreaderPreview').innerHTML=highlight(original,result.text);
   $('proofreaderOutput').value=result.text;
-  $('proofreaderCount').textContent=result.changes+' possible correction(s) applied. Yellow highlights show the original words or punctuation changed by the correction.';
+  $('proofreaderCount').textContent=result.changes
+   ? result.changes+' possible correction(s) applied. Yellow highlights mark the original text changed. Your original paragraph remains untouched above.'
+   : 'No rule-based corrections found. Your original paragraph is preserved. Please review names, meaning and context before using the text.';
  });
  $('proofreaderClear').addEventListener('click',()=>{
   proofreaderInput.value='';updateProofreaderWordCount();$('proofreaderOutput').value='';
