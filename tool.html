@@ -517,7 +517,7 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
  const updateProofreaderWordCount=()=>{
   const count=[...proofreaderInput.value.matchAll(/\S+/g)].length;
   const counter=$('proofreaderWordCount');
-  counter.textContent='Words: '+count.toLocaleString()+' / 2,000'+(count>maxProofreaderWords?' — Limit exceeded. Your text is محفوظ; shorten it before checking.':count===maxProofreaderWords?' — Maximum reached.':'');
+  counter.textContent='Words: '+count.toLocaleString()+' / 2,000'+(count>maxProofreaderWords?' — Limit exceeded. Your text is preserved; shorten it before checking.':count===maxProofreaderWords?' — Maximum reached.':'');
   counter.classList.toggle('limit-reached',count>maxProofreaderWords);
  };
  proofreaderInput.addEventListener('input',updateProofreaderWordCount);
@@ -527,7 +527,7 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   if(!original.trim()){alert('Please paste an English paragraph first.');return;}
   const wordCount=[...original.matchAll(/\S+/g)].length;
   if(wordCount>maxProofreaderWords){
-   $('proofreaderCount').textContent='Not checked: this checker supports up to 2,000 words per check. Your original text is still محفوظ in the input box; remove some words and try again.';
+   $('proofreaderCount').textContent='Not checked: this checker supports up to 2,000 words per check. Your original text is still preserved in the input box; remove some words and try again.';
    alert('This checker supports up to 2,000 words at a time. Your text has NOT been deleted. Please shorten it and check again.');
    return;
   }
