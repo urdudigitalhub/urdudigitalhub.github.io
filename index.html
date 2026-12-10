@@ -129,13 +129,16 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 <div class="ad-slot"><strong>ADVERTISEMENT</strong><span>Ad space 2</span></div>
 <div class="sidebar-card game-zone" id="urduWordGame">
 <h2>🎮 Urdu Lafzon Ka Safar</h2>
-<p class="game-intro">Bikhre hue Urdu haroof ko jor kar sahi lafz banayein. Har sahi jawab par 10 points!</p>
-<div class="game-stats"><span id="gameLevel">Level: 1/10</span><span id="gameScore">Score: 0</span></div>
+<p class="game-intro">100 levels ka lafzon ka safar. Har jawab ke baad agla sawal khud aa jayega. Progress isi browser mein save rahegi.</p>
+<div class="game-stats"><span id="gameLevel">Level: 1/100</span><span id="gameScore">Score: 0</span></div>
+<div class="game-stats"><span id="gameCorrect">Sahi: 0</span><span id="gameWrong">Galat: 0</span></div>
 <div class="game-clue" id="gameClue">Ishara: Jis mein hum parhte hain</div>
 <div class="game-letters" id="gameLetters">ب ا ت ک</div>
-<input class="game-answer" id="gameAnswer" type="text" maxlength="20" placeholder="Sahi Urdu lafz likhein">
+<input class="game-answer" id="gameAnswer" type="text" maxlength="30" placeholder="Sahi Urdu lafz likhein">
 <div class="game-message" id="gameMessage" aria-live="polite">Haroof ko jor kar jawab likhein.</div>
-<div class="game-buttons"><button class="game-check" id="gameCheck" type="button">Jawab Check</button><button class="game-next" id="gameNext" type="button" disabled>Agla Lafz</button></div>
+<div class="game-buttons"><button class="game-check" id="gameCheck" type="button">Jawab Check</button></div>
+<div class="game-buttons"><button class="game-next" id="gameResult" type="button">Final Result Dekhein</button><button class="clear" id="gameReset" type="button">Reset Game</button></div>
+<div class="game-result hidden" id="gameResultDetails" aria-live="polite"></div>
 </div>
 <div class="sidebar-card ludo-promo" id="ludoMastiPromo">
 <h2>🎲😂 LUDO MASTI</h2>
@@ -183,58 +186,86 @@ typingInput.addEventListener('input',()=>{if(typingStarted){updateTyping();if(ty
 document.getElementById('resetTyping').addEventListener('click',resetTyping);
 
 
-/* Urdu Lafzon Ka Safar */
+/* Urdu Lafzon Ka Safar - 100 level saved-progress game */
 (function(){
- const puzzles=[
-  {word:'کتاب',clue:'Ishara: Jis mein hum parhte hain'},
-  {word:'قلم',clue:'Ishara: Likhne ke kaam aata hai'},
-  {word:'پھول',clue:'Ishara: Khushboo aur rang wala pauda ka hissa'},
-  {word:'پانی',clue:'Ishara: Zindagi ke liye zaroori mashroob'},
-  {word:'چاند',clue:'Ishara: Raat ko aasman mein chamakta hai'},
-  {word:'درخت',clue:'Ishara: Jis par patte aur shaakhein hoti hain'},
-  {word:'دوست',clue:'Ishara: Pyara saathi'},
-  {word:'گھر',clue:'Ishara: Jahan hum rehte hain'},
-  {word:'محبت',clue:'Ishara: Dil ka khoobsurat jazba'},
-  {word:'روشنی',clue:'Ishara: Andhere ki zid'}
- ];
+ const puzzles=[{"word":"کتاب","clue":"Ishara: Jis mein hum parhte hain"},{"word":"قلم","clue":"Ishara: Likhne ke kaam aata hai"},{"word":"پھول","clue":"Ishara: Khushboo aur rang wala pauday ka hissa"},{"word":"پانی","clue":"Ishara: Zindagi ke liye zaroori mashroob"},{"word":"چاند","clue":"Ishara: Raat ko aasman mein chamakta hai"},{"word":"درخت","clue":"Ishara: Jis par patte aur shaakhein hoti hain"},{"word":"دوست","clue":"Ishara: Pyara saathi"},{"word":"گھر","clue":"Ishara: Jahan hum rehte hain"},{"word":"محبت","clue":"Ishara: Dil ka khoobsurat jazba"},{"word":"روشنی","clue":"Ishara: Andhere ki zid"},{"word":"سورج","clue":"Ishara: Din mein roshni deta hai"},{"word":"ستارہ","clue":"Ishara: Raat ko aasman mein chamakta nuqta"},{"word":"بادل","clue":"Ishara: Aasman mein pani ke qatre rakhta hai"},{"word":"بارش","clue":"Ishara: Aasman se pani girna"},{"word":"ہوا","clue":"Ishara: Jise hum saans mein lete hain"},{"word":"زمین","clue":"Ishara: Jis par hum chalte hain"},{"word":"آسمان","clue":"Ishara: Sar ke upar nazar aata hai"},{"word":"سمندر","clue":"Ishara: Pani ka bohat bara zakhira"},{"word":"دریا","clue":"Ishara: Behta hua bara pani"},{"word":"پہاڑ","clue":"Ishara: Bohat unchi qudrati chattan"},{"word":"راستہ","clue":"Ishara: Manzil tak jane ka zariya"},{"word":"سڑک","clue":"Ishara: Jis par gaariyan chalti hain"},{"word":"گاڑی","clue":"Ishara: Safar ka zariya"},{"word":"سائیکل","clue":"Ishara: Do pahiyon wali sawari"},{"word":"ریل","clue":"Ishara: Patri par chalne wali sawari"},{"word":"جہاز","clue":"Ishara: Hawa mein urta hai"},{"word":"کشتی","clue":"Ishara: Pani mein chalti hai"},{"word":"بازار","clue":"Ishara: Jahan cheezen khareedi jati hain"},{"word":"دکان","clue":"Ishara: Jahan saman milta hai"},{"word":"اسکول","clue":"Ishara: Jahan bachay taleem hasil karte hain"},{"word":"استاد","clue":"Ishara: Jo parhata hai"},{"word":"طالبعلم","clue":"Ishara: Jo taleem hasil karta hai"},{"word":"سبق","clue":"Ishara: Kitab ka parha jane wala hissa"},{"word":"کاپی","clue":"Ishara: Jis par likha jata hai"},{"word":"میز","clue":"Ishara: Jis par kitab rakhi jati hai"},{"word":"کرسی","clue":"Ishara: Jis par baithte hain"},{"word":"دروازہ","clue":"Ishara: Kamre mein dakhil hone ka rasta"},{"word":"کھڑکی","clue":"Ishara: Hawa aur roshni aane ki jagah"},{"word":"کمرہ","clue":"Ishara: Ghar ka aik hissa"},{"word":"باورچی","clue":"Ishara: Khana pakane wala shakhs"},{"word":"کھانا","clue":"Ishara: Jo hum bhook mein khate hain"},{"word":"روٹی","clue":"Ishara: Aam khurak"},{"word":"دودھ","clue":"Ishara: Safed ghizai mashroob"},{"word":"چائے","clue":"Ishara: Garam mashroob"},{"word":"چینی","clue":"Ishara: Meetha karne ke kaam aati hai"},{"word":"نمک","clue":"Ishara: Khanay ka zaiqa barhata hai"},{"word":"سیب","clue":"Ishara: Aik mashhoor phal"},{"word":"آم","clue":"Ishara: Phalon ka mashhoor badshah"},{"word":"کیلا","clue":"Ishara: Peela aur lamba phal"},{"word":"انگور","clue":"Ishara: Chhotay chhotay phalon ka guchha"},{"word":"مالٹا","clue":"Ishara: Khatta meetha narangi phal"},{"word":"آلو","clue":"Ishara: Aik mashhoor sabzi"},{"word":"پیاز","clue":"Ishara: Khanay mein istemal hoti hai"},{"word":"ٹماٹر","clue":"Ishara: Surkh rang ki sabzi"},{"word":"گاجر","clue":"Ishara: Narangi rang ki sabzi"},{"word":"پھل","clue":"Ishara: Darakhon par ugne wali ghiza"},{"word":"سبزی","clue":"Ishara: Pak kar khayi jane wali ghiza"},{"word":"پھولدان","clue":"Ishara: Phool rakhne ka bartan"},{"word":"باغ","clue":"Ishara: Jahan phool aur darakht hon"},{"word":"جنگل","clue":"Ishara: Bohat se darakhton ki jagah"},{"word":"شیر","clue":"Ishara: Jungle ka badshah"},{"word":"ہاتھی","clue":"Ishara: Lambi soond wala janwar"},{"word":"گھوڑا","clue":"Ishara: Sawari ka janwar"},{"word":"بلی","clue":"Ishara: Ghar mein pali jane wali janwar"},{"word":"کتا","clue":"Ishara: Ghar ki hifazat karta hai"},{"word":"پرندہ","clue":"Ishara: Paron se urta hai"},{"word":"کبوتر","clue":"Ishara: Aik aam safed ya surmai parinda"},{"word":"طوطا","clue":"Ishara: Hara rang ka bolne wala parinda"},{"word":"مچھلی","clue":"Ishara: Pani mein rehti hai"},{"word":"خرگوش","clue":"Ishara: Lambay kaanon wala janwar"},{"word":"وقت","clue":"Ishara: Jo kabhi rukta nahi"},{"word":"دنیا","clue":"Ishara: Jis mein hum sab rehte hain"},{"word":"زندگی","clue":"Ishara: Zinda hone ka safar"},{"word":"خوشی","clue":"Ishara: Gham ki zid"},{"word":"غم","clue":"Ishara: Khushi ki zid"},{"word":"امید","clue":"Ishara: Behtari ki aas"},{"word":"سچ","clue":"Ishara: Jhoot ki zid"},{"word":"علم","clue":"Ishara: Taleem se hasil hota hai"},{"word":"عقل","clue":"Ishara: Sochne samajhne ki salahiyat"},{"word":"محنت","clue":"Ishara: Kamyabi ke liye zaroori amal"},{"word":"کامیابی","clue":"Ishara: Mehnat ka acha nateeja"},{"word":"ناکامی","clue":"Ishara: Kamyabi ki zid"},{"word":"دوستی","clue":"Ishara: Doston ka rishta"},{"word":"خاندان","clue":"Ishara: Ghar ke tamam afrad"},{"word":"والد","clue":"Ishara: Abu ke liye Urdu lafz"},{"word":"والدہ","clue":"Ishara: Ammi ke liye Urdu lafz"},{"word":"بھائی","clue":"Ishara: Maa baap ka beta"},{"word":"بہن","clue":"Ishara: Maa baap ki beti"},{"word":"بچہ","clue":"Ishara: Chhoti umar ka insan"},{"word":"خواب","clue":"Ishara: Neend mein nazar aata hai"},{"word":"تصویر","clue":"Ishara: Camera se banayi jati hai"},{"word":"آواز","clue":"Ishara: Jo kaanon se sunai deti hai"},{"word":"موسیقی","clue":"Ishara: Sur aur dhun ka fun"},{"word":"زبان","clue":"Ishara: Baat karne ka zariya"},{"word":"لفظ","clue":"Ishara: Zaban ka aik hissa"},{"word":"جملہ","clue":"Ishara: Alfaz ka mukammal majmua"},{"word":"سوال","clue":"Ishara: Jis ka jawab diya jaye"},{"word":"جواب","clue":"Ishara: Sawal ke bad diya jata hai"},{"word":"کہانی","clue":"Ishara: Waqiat ka bayan"},{"word":"کتب خانہ","clue":"Ishara: Kitabon ki jagah"}];
  const $=id=>document.getElementById(id);
- let level=0,score=0,solved=false;
+ const storageKey='udh_urdu_word_game_progress_v2';
+ const fresh=()=>({level:0,score:0,correct:0,wrong:0,history:[],completed:false});
+ let state=fresh(),answered=false;
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+  if(saved&&Number.isInteger(saved.level)&&saved.level>=0&&saved.level<=puzzles.length){
+   state={...fresh(),...saved};
+   state.history=Array.isArray(saved.history)?saved.history:[];
+  }
+ }catch(error){}
+ function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(error){$('gameMessage').textContent='Progress browser mein save nahi ho saki.';}}
+ function normalize(s){return s.normalize('NFC').replace(/[\\s\\u0640\\u064B-\\u065F\\u0670]/g,'').trim();}
  function shuffleWord(word){
   const a=Array.from(word);
   for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-  if(a.join('')===word&&a.length>1)a.push(a.shift());
+  if(a.join('')===word&&a.length>1)[a[0],a[1]]=[a[1],a[0]];
   return a;
  }
- function render(){
-  const p=puzzles[level],mixed=shuffleWord(p.word);solved=false;
-  $('gameLevel').textContent='Level: '+(level+1)+'/'+puzzles.length;
-  $('gameScore').textContent='Score: '+score;
-  $('gameClue').textContent=p.clue;
-  $('gameLetters').textContent=mixed.join('  ');
-  $('gameAnswer').value='';$('gameAnswer').disabled=false;
-  $('gameMessage').textContent='Haroof ko jor kar jawab likhein.';
-  $('gameMessage').style.color='#4b5563';
-  $('gameCheck').disabled=false;$('gameNext').disabled=true;
-  $('gameNext').textContent=level===puzzles.length-1?'Dobara Khelein':'Agla Lafz';
+ function updateStats(){
+  $('gameLevel').textContent='Level: '+Math.min(state.level+1,puzzles.length)+'/'+puzzles.length;
+  if(state.completed)$('gameLevel').textContent='Game Complete: '+puzzles.length+'/'+puzzles.length;
+  $('gameScore').textContent='Score: '+state.score;
+  $('gameCorrect').textContent='Sahi: '+state.correct;
+  $('gameWrong').textContent='Galat: '+state.wrong;
  }
- function normalize(s){return s.normalize('NFC').replace(/[\s\u0640\u064B-\u065F\u0670]/g,'').trim();}
+ function render(){
+  updateStats();
+  if(state.completed||state.level>=puzzles.length){
+   state.completed=true;save();
+   $('gameClue').textContent='Mubarak ho! Aap ne tamam 100 levels mukammal kar liye.';
+   $('gameLetters').textContent='🏆 شاباش!';
+   $('gameAnswer').value='';$('gameAnswer').disabled=true;
+   $('gameMessage').textContent='Final result dekhne ke liye Final Result button dabayein.';
+   $('gameCheck').disabled=true;
+   return;
+  }
+  const p=puzzles[state.level];
+  $('gameClue').textContent=p.clue;
+  $('gameLetters').textContent=shuffleWord(p.word).join('  ');
+  $('gameAnswer').value='';$('gameAnswer').disabled=false;
+  $('gameMessage').textContent='Haroof ko jor kar jawab likhein. Sahi ya galat jawab ke baad agla level khul jayega.';
+  $('gameMessage').style.color='#4b5563';
+  $('gameCheck').disabled=false;
+  answered=false;
+ }
+ function advance(){state.level++;if(state.level>=puzzles.length)state.completed=true;save();render();}
  function check(){
-  if(solved)return;
+  if(answered||state.completed)return;
   const answer=normalize($('gameAnswer').value);
   if(!answer){$('gameMessage').textContent='Pehle apna jawab likhein.';return;}
-  if(answer===normalize(puzzles[level].word)){
-   solved=true;score+=10;$('gameScore').textContent='Score: '+score;
-   $('gameMessage').textContent='Shabash! Bilkul sahi jawab! +10';
-   $('gameMessage').style.color='#16834c';
-   $('gameAnswer').disabled=true;$('gameCheck').disabled=true;$('gameNext').disabled=false;
-  }else{
-   $('gameMessage').textContent='Abhi jawab sahi nahi. Dobara koshish karein.';
-   $('gameMessage').style.color='#c03952';
-  }
+  const p=puzzles[state.level],correct=answer===normalize(p.word);
+  answered=true;
+  state.history.push({level:state.level+1,word:p.word,answer:$('gameAnswer').value.trim(),correct});
+  if(correct){state.correct++;state.score+=10;$('gameMessage').textContent='Shabash! Bilkul sahi jawab! +10';$('gameMessage').style.color='#16834c';}
+  else{state.wrong++;$('gameMessage').textContent='Jawab ghalat tha. Sahi lafz: '+p.word+' — agla sawal aa raha hai.';$('gameMessage').style.color='#c03952';}
+  updateStats();$('gameAnswer').disabled=true;$('gameCheck').disabled=true;save();
+  $('gameCheck').textContent='Jawab Check';
+  setTimeout(()=>{if(answered)advance();},1100);
+ }
+ function showResult(){
+  const panel=$('gameResultDetails');
+  panel.classList.toggle('hidden');
+  if(panel.classList.contains('hidden'))return;
+  const attempted=state.correct+state.wrong;
+  const percent=attempted?Math.round(state.correct/attempted*100):0;
+  const safe=value=>String(value).replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
+  let rows=state.history.map(h=>'<div class="game-result-row"><b>Level '+h.level+':</b> '+(h.correct?'Sahi':'Galat')+' — Sahi lafz: '+safe(h.word)+(h.correct?'':' — Aap ka jawab: '+safe(h.answer||'Khali'))+'</div>').join('');
+  panel.innerHTML='<h3>Final Result</h3><p>Total levels attempted: '+attempted+' / '+puzzles.length+'</p><p>Sahi jawab: '+state.correct+' | Galat jawab: '+state.wrong+'</p><p>Score: '+state.score+' | Accuracy: '+percent+'%</p><div class="game-result-history">'+(rows||'Abhi koi jawab record nahi hua.')+'</div>';
  }
  $('gameCheck').addEventListener('click',check);
  $('gameAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
- $('gameNext').addEventListener('click',()=>{if(level===puzzles.length-1){level=0;score=0;}else level++;render();});
+ $('gameResult').addEventListener('click',showResult);
+ $('gameReset').addEventListener('click',()=>{
+  if(!confirm('Kya aap game reset karke Level 1 se shuru karna chahte hain? Aapka purana result clear ho jayega.'))return;
+  state=fresh();save();$('gameResultDetails').classList.add('hidden');render();
+ });
  render();
 })();
 </script>
