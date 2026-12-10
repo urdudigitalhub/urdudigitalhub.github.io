@@ -75,6 +75,35 @@ footer{text-align:center;color:#66717d;padding:10px 15px 30px}.hidden{display:no
 @media(max-width:850px){.game-zone{grid-column:1/-1}}
 
 
+/* Urdu Lafzon Ka Safar - playful premium makeover */
+.game-zone{position:relative;overflow:hidden;border:1px solid #a5b4fc!important;border-radius:22px!important;background:radial-gradient(circle at 100% 0%,#4338ca 0,#312e81 28%,#111827 78%)!important;color:#f8fafc;box-shadow:0 18px 45px rgba(30,41,99,.24);padding:20px!important}
+.game-zone:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#8b5cf6;opacity:.13;right:-70px;top:-85px;pointer-events:none}
+.game-zone h2{color:#fff!important;font-size:23px!important;letter-spacing:.2px}
+.game-intro{color:#c7d2fe!important}
+.game-stats span{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;border-radius:12px!important;padding:8px 11px!important;font-weight:700}
+.game-clue{background:linear-gradient(110deg,#fff7ed,#fef3c7)!important;border:1px solid #fbbf24;color:#713f12!important;border-radius:14px!important;padding:13px!important;font-weight:700}
+.game-letters{background:linear-gradient(135deg,#ede9fe,#dbeafe)!important;border:2px solid #a78bfa!important;border-radius:16px!important;color:#312e81!important;font-size:32px!important;box-shadow:inset 0 2px 8px #fff}
+.game-answer{border:2px solid #a5b4fc!important;border-radius:13px!important;font-weight:700;box-shadow:0 4px 15px #02061722}
+.game-answer:focus{outline:3px solid #a78bfa!important}
+.game-message{color:#e0e7ff!important;min-height:34px!important;font-size:14px!important}
+.game-buttons button{border-radius:13px!important;font-weight:800!important;transition:transform .18s,filter .18s;box-shadow:0 5px 14px #02061744}
+.game-buttons button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.game-check{background:linear-gradient(120deg,#8b5cf6,#6366f1)!important}
+.game-next{background:linear-gradient(120deg,#0ea5e9,#2563eb)!important}
+.game-buddy{display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px 13px;border:1px solid #818cf8;background:rgba(129,140,248,.16);border-radius:16px;min-height:64px}
+.buddy-face{font-size:36px;line-height:1;filter:drop-shadow(0 3px 5px #0005);animation:buddyBob 2.1s ease-in-out infinite}
+.buddy-talk{font-size:13px;line-height:1.5;color:#fff;font-weight:700}
+.game-timer-row{display:flex;align-items:center;gap:12px;margin:9px 0 12px}
+#gameTimer{font-size:12px;color:#fde68a;font-weight:800;white-space:nowrap}
+.game-progress{height:8px;flex:1;background:#ffffff26;border-radius:20px;overflow:hidden}
+.game-progress i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#34d399,#facc15);border-radius:20px;transition:width 1s linear}
+.game-zone .game-result{background:#fff;color:#1e293b;border-radius:14px;padding:12px;margin-top:12px}
+.game-zone .game-result h3{color:#4338ca}
+@keyframes buddyBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes gamePop{0%{transform:scale(.94)}65%{transform:scale(1.04)}100%{transform:scale(1)}}
+.game-zone.answer-pop .game-buddy{animation:gamePop .35s ease}
+@media(max-width:560px){.game-zone{padding:15px!important}.game-zone h2{font-size:20px!important}.game-letters{font-size:27px!important}.game-buddy{align-items:flex-start}}
+
 /* Separate tool pages */
 .tool-panel{display:none!important}
 .home-converter-panel{display:block!important}
@@ -130,6 +159,8 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 <div class="sidebar-card game-zone" id="urduWordGame">
 <h2>🎮 Urdu Lafzon Ka Safar</h2>
 <p class="game-intro">100 levels ka lafzon ka safar. Har jawab ke baad agla sawal khud aa jayega. Progress isi browser mein save rahegi.</p>
+<div class="game-buddy" id="gameBuddy"><span class="buddy-face" id="buddyFace">🤓</span><span class="buddy-talk" id="buddyTalk">Chalo champion! Dekhte hain Urdu ka kitna zor hai 😎</span></div>
+<div class="game-timer-row"><span id="gameTimer">⏱️ 25 sec</span><div class="game-progress"><i id="gameProgress"></i></div></div>
 <div class="game-stats"><span id="gameLevel">Level: 1/100</span><span id="gameScore">Score: 0</span></div>
 <div class="game-stats"><span id="gameCorrect">Sahi: 0</span><span id="gameWrong">Galat: 0</span></div>
 <div class="game-clue" id="gameClue">Ishara: Jis mein hum parhte hain</div>
@@ -215,39 +246,84 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
   $('gameCorrect').textContent='Sahi: '+state.correct;
   $('gameWrong').textContent='Galat: '+state.wrong;
  }
+ let timerHandle=null,secondsLeft=25,nudgeIndex=0;
+ const nudges=[
+  ["🤨","Oye hoye! Jawab soch rahe ho ya chai bana rahe ho? ☕"],
+  ["🧐","Itni khamoshi? Lafz khud chal kar nahi aayega janab! 😅"],
+  ["🥱","Main to intezar karte karte jamhai le raha hoon! Jaldi karo 😂"],
+  ["🤖","System report: Player abhi tak soch hi raha hai! 🤣"]
+ ];
+ function buddy(face,message){
+  $('buddyFace').textContent=face;
+  $('buddyTalk').textContent=message;
+  $('urduWordGame').classList.remove('answer-pop');
+  void $('urduWordGame').offsetWidth;
+  $('urduWordGame').classList.add('answer-pop');
+ }
+ function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null;}}
+ function startTimer(){
+  stopTimer();secondsLeft=25;nudgeIndex=0;
+  $('gameTimer').textContent='⏱️ 25 sec';
+  $('gameProgress').style.width='100%';
+  timerHandle=setInterval(()=>{
+   if(answered||state.completed){stopTimer();return;}
+   secondsLeft--;
+   $('gameTimer').textContent='⏱️ '+secondsLeft+' sec';
+   $('gameProgress').style.width=(secondsLeft/25*100)+'%';
+   if(secondsLeft===18||secondsLeft===11||secondsLeft===5){
+    const n=nudges[nudgeIndex++%nudges.length];buddy(n[0],n[1]);
+   }
+   if(secondsLeft<=0){
+    stopTimer();$('gameTimer').textContent='⌛ Time up!';
+    buddy('🙄','Wah ji wah! Itna waqt? Chalo ab koi jawab to do! 😜');
+    $('gameMessage').textContent='⏰ Time khatam, lekin himmat nahi! Jawab likho.';
+   }
+  },1000);
+ }
  function render(){
   updateStats();
   if(state.completed||state.level>=puzzles.length){
-   state.completed=true;save();
+   stopTimer();state.completed=true;save();
    $('gameClue').textContent='Mubarak ho! Aap ne tamam 100 levels mukammal kar liye.';
    $('gameLetters').textContent='🏆 شاباش!';
    $('gameAnswer').value='';$('gameAnswer').disabled=true;
-   $('gameMessage').textContent='Final result dekhne ke liye Final Result button dabayein.';
-   $('gameCheck').disabled=true;
+   $('gameMessage').textContent='🎉 Kya baat hai! Aap Urdu ke champion ban gaye!';
+   buddy('🥳','Ustaad ji! Aap ne to game hi jeet li. Salaam hai! 🏆');
+   $('gameCheck').disabled=true;$('gameTimer').textContent='🏆 Complete!';
+   $('gameProgress').style.width='100%';
    return;
   }
   const p=puzzles[state.level];
   $('gameClue').textContent=p.clue;
   $('gameLetters').textContent=shuffleWord(p.word).join('  ');
   $('gameAnswer').value='';$('gameAnswer').disabled=false;
-  $('gameMessage').textContent='Haroof ko jor kar jawab likhein. Sahi ya galat jawab ke baad agla level khul jayega.';
-  $('gameMessage').style.color='#4b5563';
-  $('gameCheck').disabled=false;
-  answered=false;
+  $('gameMessage').textContent='Haroof jor kar jawab likhein. 10 points aap ka intezar kar rahe hain!';
+  $('gameMessage').style.color='#e0e7ff';
+  $('gameCheck').disabled=false;$('gameCheck').textContent='Jawab Check';
+  buddy('🤓','Chalo champion! Level '+(state.level+1)+' tumhara intezar kar raha hai. 😎');
+  answered=false;startTimer();
  }
- function advance(){state.level++;if(state.level>=puzzles.length)state.completed=true;save();render();}
+ function advance(){stopTimer();state.level++;if(state.level>=puzzles.length)state.completed=true;save();render();}
  function check(){
   if(answered||state.completed)return;
   const answer=normalize($('gameAnswer').value);
-  if(!answer){$('gameMessage').textContent='Pehle apna jawab likhein.';return;}
+  if(!answer){$('gameMessage').textContent='😶 Khali dabba? Kuch likho janab!';buddy('🤔','Main dimagh par zor doon ya aap jawab likho ge?');return;}
   const p=puzzles[state.level],correct=answer===normalize(p.word);
-  answered=true;
+  answered=true;stopTimer();
   state.history.push({level:state.level+1,word:p.word,answer:$('gameAnswer').value.trim(),correct});
-  if(correct){state.correct++;state.score+=10;$('gameMessage').textContent='Shabash! Bilkul sahi jawab! +10';$('gameMessage').style.color='#16834c';}
-  else{state.wrong++;$('gameMessage').textContent='Jawab ghalat tha. Sahi lafz: '+p.word+' — agla sawal aa raha hai.';$('gameMessage').style.color='#c03952';}
+  if(correct){
+   state.correct++;state.score+=10;
+   $('gameMessage').textContent='🎉 ZABARDAST! Bilkul sahi! +10 points!';
+   $('gameMessage').style.color='#86efac';
+   buddy('🤩','Wah wah! Kya dimagh paya hai! Aaj to ustad niklay! 👏🏆');
+  }else{
+   state.wrong++;
+   $('gameMessage').textContent='😂 Oho! Jawab tha: '+p.word+' — chalo agla mauqa!';
+   $('gameMessage').style.color='#fda4af';
+   buddy('🤦','Aray bhai! Yeh kya kar diya? Lafz to saamne hi tha! 🤣');
+  }
   updateStats();$('gameAnswer').disabled=true;$('gameCheck').disabled=true;save();
-  $('gameCheck').textContent='Jawab Check';
-  setTimeout(()=>{if(answered)advance();},1100);
+  setTimeout(()=>{if(answered)advance();},1900);
  }
  function showResult(){
   const panel=$('gameResultDetails');
