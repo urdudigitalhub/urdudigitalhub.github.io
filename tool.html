@@ -615,10 +615,13 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
  document.querySelector('meta[name="description"]').setAttribute('content',meta.description);
  document.querySelector('meta[property="og:title"]').setAttribute('content',meta.title);
  document.querySelector('meta[property="og:description"]').setAttribute('content',meta.description);
- const canonical=document.createElement('link');
- canonical.setAttribute('rel','canonical');
+ let canonical=document.querySelector('link[rel="canonical"]');
+ if(!canonical){
+  canonical=document.createElement('link');
+  canonical.setAttribute('rel','canonical');
+  document.head.appendChild(canonical);
+ }
  canonical.setAttribute('href','https://urdudigitalhub.com/tool.html?tool='+encodeURIComponent(selected));
- document.head.appendChild(canonical);
  document.querySelector('meta[property="og:url"]').setAttribute('content',canonical.href);
  const target=document.getElementById(selectedIds[0]);
  if(target) target.scrollIntoView({behavior:'auto',block:'start'});
