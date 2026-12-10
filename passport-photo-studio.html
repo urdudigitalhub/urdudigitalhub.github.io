@@ -40,7 +40,7 @@
  function status(t){$('status').textContent=t;}
  function hint(t){$('toolHint').textContent=t;}
  function cloneCanvas(src){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);return c;}
- function showEditor(){if(!work){$('editorWrap').style.display='none';return;}zoom=1;editor.style.width='100%';$('editorWrap').style.display='block';drawEditor();}
+ function showEditor(){if(!work){$('editorWrap').style.display='none';return;}zoom=1;editor.style.width='100%';editor.style.transform='scale(1)';editor.style.transformOrigin='center center';$('editorWrap').style.display='block';drawEditor();}
  function drawEditor(){
   if(!work)return;editor.width=work.width;editor.height=work.height;ectx.clearRect(0,0,editor.width,editor.height);ectx.drawImage(work,0,0);
   ectx.save();ectx.strokeStyle='#00e5ff';ectx.fillStyle='#00e5ff22';ectx.lineWidth=Math.max(2,editor.width/500);ectx.setLineDash([ectx.lineWidth*3,ectx.lineWidth*2]);
@@ -66,7 +66,7 @@
  function inside(r,p){return p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;}
  function hitHandle(r,p){const s=Math.max(12,editor.width/60),handles=[['tl',r.x,r.y],['tr',r.x+r.w,r.y],['bl',r.x,r.y+r.h],['br',r.x+r.w,r.y+r.h]];for(const h of handles)if(Math.hypot(p.x-h[1],p.y-h[2])<s)return h[0];return inside(r,p)?'move':null;}
  editor.addEventListener('pointerdown',e=>{
-  if(!work)return;if(e.altKey||e.ctrlKey){e.preventDefault();zoom=Math.max(.35,Math.min(4,zoom*(e.altKey?1.25:.8)));editor.style.width=(zoom*100)+'%';hint('Zoom: '+Math.round(zoom*100)+'% · Alt click = zoom in, Ctrl click = zoom out.');return;}editor.setPointerCapture(e.pointerId);const p=pos(e);if(tool==='blur'){blurDrawing=true;blurAt(p);return;}if(!selectionActive)return;
+  if(!work)return;if(e.altKey||e.ctrlKey){e.preventDefault();zoom=Math.max(.35,Math.min(4,zoom*(e.altKey?1.25:.8)));editor.style.transform='scale('+zoom+')';hint('Zoom: '+Math.round(zoom*100)+'% · Alt click = zoom in, Ctrl click = zoom out.');return;}editor.setPointerCapture(e.pointerId);const p=pos(e);if(tool==='blur'){blurDrawing=true;blurAt(p);return;}if(!selectionActive)return;
   if(tool==='crop'){if(cropRect){const hit=hitHandle(cropRect,p);if(hit){cropDrag={mode:hit,start:p,rect:{...cropRect}};return;}}cropRect={x:p.x,y:p.y,w:0,h:0};cropDrag={mode:'new',start:p,rect:{...cropRect}};}
   else if(tool==='pen'){points=[p];penDrawing=true;cropDrag=p;}
   else{points.push(p);}
