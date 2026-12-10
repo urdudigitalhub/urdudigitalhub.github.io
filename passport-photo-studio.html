@@ -3,8 +3,48 @@
 <title>Passport Photo Studio | UrduDigitalHub</title><meta name="description" content="Create passport and ID photo sheets with custom dimensions, 4x6 inch print layouts and high-resolution exports. Free browser-based photo tool."><meta name="robots" content="index,follow"><meta name="theme-color" content="#07152d"><link rel="canonical" href="https://urdudigitalhub.com/passport-photo-studio.html">
 <style>
 :root{--navy:#07152d;--panel:#101f3b;--gold:#ffd166;--cyan:#28d7e5;--muted:#9fb1ca}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0,#173a66 0,#08162e 45%,#050d1c 100%);color:#eef5ff;font:15px/1.55 Arial,sans-serif}.wrap{width:min(1180px,94%);margin:25px auto 55px}.top{display:flex;align-items:center;gap:18px;padding:18px 22px;border:1px solid #28486d;border-radius:22px;background:linear-gradient(120deg,#0a1c39,#132b50);box-shadow:0 16px 45px #0005}.lens{width:68px;height:68px;flex:none;border-radius:19px;display:grid;place-items:center;background:conic-gradient(#ffca28,#ff4f91,#7c4dff,#12c9e8,#36d17c,#ffca28);box-shadow:0 0 24px #1cb9d866;font-size:36px}.home-btn{margin-left:auto;flex:none;text-decoration:none;font-weight:800;color:#15233a;background:linear-gradient(120deg,#ffd166,#ff9e43);padding:11px 18px;border-radius:11px;border:1px solid #ffe19a;box-shadow:0 5px 18px #0004}.home-btn:hover{filter:brightness(1.08)}.brand{font-weight:900;font-size:clamp(21px,3vw,32px);letter-spacing:1px}.brand span{color:var(--gold)}.sub{color:#c5d6ec;font-size:13px}.hero{text-align:center;margin:25px 0 20px}.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 7px}.hero p{margin:0;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:18px}.card{background:linear-gradient(145deg,#122440,#0c1a31);border:1px solid #294365;border-radius:20px;padding:20px;box-shadow:0 12px 34px #0003}.card h2{font-size:18px;margin:0 0 15px;color:#fff}.drop{border:2px dashed #4a719d;border-radius:16px;padding:27px 15px;text-align:center;background:#0b1a31;cursor:pointer}.drop strong{display:block;font-size:17px}.drop small{color:var(--muted)}input,select,textarea{font:inherit}input[type=file]{display:none}.photo-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px;margin-top:12px}.photo-thumb{border:2px solid #365476;border-radius:10px;background:#07101f;padding:4px;cursor:pointer;min-width:0}.photo-thumb.active{border-color:var(--gold);box-shadow:0 0 0 2px #ffd16644}.photo-thumb img{display:block;width:100%;height:82px;object-fit:contain}.photo-thumb small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c7d7ea;font-size:10px;text-align:center}.editor-actions{display:flex;flex-wrap:nowrap;gap:6px;margin-top:0}.editor-actions .btn{padding:8px 10px;font-size:12px;white-space:nowrap}.editor-shell{position:relative;background:#07101f;border:1px solid #365476;border-radius:12px;overflow:auto;display:none;margin-top:10px;height:540px;max-height:540px;text-align:center}.editor-shell canvas{display:block;width:auto;height:auto;max-width:none;max-height:none;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-drag:none;transform-origin:top center}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:17px}.field label{display:block;color:#c7d7ea;font-size:13px;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #365476;background:#08172d;color:#f4f8ff;border-radius:10px;padding:11px;min-width:0}.field textarea{min-height:84px;resize:vertical}.wide{grid-column:1/-1}.hint{color:#9fb1ca;font-size:12px;margin:10px 0}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.btn{border:0;border-radius:11px;padding:12px 17px;font-weight:800;cursor:pointer;background:linear-gradient(120deg,#ffd166,#ff9e43);color:#15233a}.btn.secondary{background:#1b416b;color:white;border:1px solid #41668f}.btn:disabled{opacity:.45;cursor:not-allowed}.status{min-height:24px;color:#9de8ce;margin-top:10px;font-size:13px}.canvasbox{background:#07101f;border:1px solid #294365;border-radius:14px;padding:10px;min-height:310px;display:grid;place-items:center}.canvasbox canvas{width:100%;height:auto;max-height:560px;object-fit:contain}.empty{color:#7890ae;text-align:center;padding:65px 10px}.pill{display:inline-block;background:#183a5d;color:#bdeaff;border-radius:30px;padding:5px 10px;font-size:11px;margin:0 5px 5px 0}.warning{border-left:3px solid #f4c45d;background:#332b1a;color:#f9e5b2;border-radius:9px;padding:11px 13px;font-size:12px;margin-top:14px}.footer{text-align:center;color:#8399b5;font-size:12px;margin-top:22px}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}@media(max-width:800px){.layout{grid-template-columns:1fr}.wrap{width:95%}.top{padding:14px}.lens{width:54px;height:54px;font-size:28px}}@media(max-width:460px){.fields{grid-template-columns:1fr}.wide{grid-column:auto}.card{padding:15px}.top{gap:11px}}
+
+/* Studio menu bar */
+.studio-menubar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:10px 0 18px;padding:7px 10px;background:#0b1a31;border:1px solid #294365;border-radius:12px;box-shadow:0 8px 22px #0003}
+.menu-group{position:relative}.menu-group>summary{list-style:none;cursor:pointer;padding:7px 13px;border-radius:8px;color:#eef5ff;font-weight:700;font-size:13px;user-select:none}.menu-group>summary::-webkit-details-marker{display:none}.menu-group[open]>summary,.menu-group>summary:hover{background:#1b416b;color:#ffd166}
+.menu-dropdown{position:absolute;z-index:30;top:calc(100% + 5px);left:0;min-width:220px;padding:7px;background:#102440;border:1px solid #41668f;border-radius:11px;box-shadow:0 14px 32px #0009}
+.menu-dropdown button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;padding:9px 10px;border:0;border-radius:7px;background:transparent;color:#eef5ff;text-align:left;font:inherit;font-size:13px;cursor:pointer}.menu-dropdown button:hover{background:#1b416b}.menu-dropdown kbd{color:#a9c2df;font-size:11px;white-space:nowrap}.menu-sep{height:1px;background:#365476;margin:5px 3px}
+.studio-dialog{width:min(560px,calc(100% - 28px));max-height:82vh;overflow:auto;padding:0;border:1px solid #41668f;border-radius:16px;background:#102440;color:#eef5ff;box-shadow:0 24px 70px #000b}.studio-dialog::backdrop{background:#020916bb;backdrop-filter:blur(3px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #365476}.dialog-head h2{margin:0;font-size:18px}.dialog-body{padding:16px 18px;color:#d5e3f4}.dialog-body p{margin:0 0 12px}.dialog-body table{width:100%;border-collapse:collapse;font-size:13px}.dialog-body td{padding:8px 5px;border-bottom:1px solid #294365}.dialog-body td:last-child{text-align:right;color:#ffd166;white-space:nowrap}.dialog-close{border:1px solid #41668f;background:#1b416b;color:white;border-radius:8px;padding:6px 11px;cursor:pointer}
+@media(max-width:460px){.studio-menubar{gap:0;padding:5px}.menu-group>summary{padding:7px 9px}.menu-dropdown{min-width:195px}}
 </style></head><body><div class="wrap">
 <header class="top"><div class="lens">📷</div><div><div class="brand">CLICK <span>PHOTO STUDIO HD</span></div><div class="sub">Passport & ID Photo Maker</div></div><a class="home-btn" href="https://urdudigitalhub.com/" aria-label="Go to UrduDigitalHub homepage">⌂ Home</a></header>
+<nav class="studio-menubar" aria-label="Studio menus">
+ <details class="menu-group"><summary>File</summary><div class="menu-dropdown">
+  <button type="button" data-menu-action="new">New / Reset <kbd>Clear</kbd></button>
+  <button type="button" data-menu-action="open">Open Photos <kbd>Ctrl + O</kbd></button>
+  <div class="menu-sep"></div>
+  <button type="button" data-menu-action="project-save">Save Project <kbd>JSON</kbd></button>
+  <button type="button" data-menu-action="project-open">Open Project <kbd>JSON</kbd></button>
+  <div class="menu-sep"></div>
+  <button type="button" data-menu-action="export">Export Image <kbd>Download</kbd></button>
+  <button type="button" data-menu-action="print">Print Sheet <kbd>Ctrl + P</kbd></button>
+ </div></details>
+ <details class="menu-group"><summary>Edit</summary><div class="menu-dropdown">
+  <button type="button" data-menu-action="undo">Undo <kbd>Ctrl + Alt + Z</kbd></button>
+  <button type="button" data-menu-action="redo">Redo <kbd>Ctrl + Shift + Z</kbd></button>
+  <button type="button" data-menu-action="apply">Apply Selection <kbd>Enter</kbd></button>
+  <button type="button" data-menu-action="cancel">Cancel Selection <kbd>Esc</kbd></button>
+ </div></details>
+ <details class="menu-group"><summary>Import / Export</summary><div class="menu-dropdown">
+  <button type="button" data-menu-action="open">Import Photos</button>
+  <button type="button" data-menu-action="project-open">Import Studio Project</button>
+  <div class="menu-sep"></div>
+  <button type="button" data-menu-action="export">Export JPG / PNG / WebP</button>
+  <button type="button" data-menu-action="project-save">Export Studio Project</button>
+ </div></details>
+ <details class="menu-group"><summary>Help</summary><div class="menu-dropdown">
+  <button type="button" data-menu-action="guide">How to Use</button>
+  <button type="button" data-menu-action="shortcuts">Keyboard Shortcuts</button>
+  <button type="button" data-menu-action="about">About Click Photo Studio HD</button>
+ </div></details>
+</nav>
+<input id="projectFile" type="file" accept="application/json,.json" hidden>
+<dialog class="studio-dialog" id="studioDialog"><div class="dialog-head"><h2 id="dialogTitle">Help</h2><button type="button" class="dialog-close" id="dialogClose">Close</button></div><div class="dialog-body" id="dialogBody"></div></dialog>
 <section class="hero"><h1>Passport Photo Studio</h1><p>Upload · Set exact size · Arrange print sheet · Download</p><div style="margin-top:12px"><span class="pill">Custom dimensions</span><span class="pill">4×6 inch sheet</span><span class="pill">300 DPI export</span><span class="pill">Free browser processing</span></div></section>
 <div class="layout"><section class="card"><h2>1. Upload & prepare your photo</h2>
 <label class="drop" for="photo"><strong>＋ Choose your photo</strong><small>JPG, PNG or WebP · Photo stays on your device</small></label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="hint" id="galleryHint">Aik ya aik se zyada photos upload karein. Har photo yahan apne thumbnail mein nazar aayegi; editing ke liye thumbnail par click karein.</div><div id="photoGallery" class="photo-gallery"></div>
@@ -47,6 +87,43 @@
  function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restoreState(undoStack.pop());syncHistory();status('Undo: pichla editing step wapas aa gaya.');}
  function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restoreState(redoStack.pop());syncHistory();status('Redo: editing step dobara apply ho gaya.');}
  $('undoTool').onclick=undo;$('redoTool').onclick=redo;
+
+ function canvasData(c){return c?c.toDataURL('image/png'):null;}
+ function showStudioDialog(title,html){$('dialogTitle').textContent=title;$('dialogBody').innerHTML=html;$('studioDialog').showModal();}
+ function closeMenus(){document.querySelectorAll('.menu-group[open]').forEach(d=>d.removeAttribute('open'));}
+ function saveProject(){
+  if(!photos.length){status('Project save karne se pehle photo upload karein.');return;}
+  try{const data={app:'Click Photo Studio HD',version:1,settings:{bg:$('bg').value,bgColor:$('bgColor').value,width:$('width').value,height:$('height').value,unit:$('unit').value,preset:$('preset').value,copies:$('copies').value,format:$('format').value,brightness:$('brightness').value,contrast:$('contrast').value,glow:$('glow').value,smooth:$('smooth').value},active,photos:photos.map(p=>({name:p.name,original:canvasData(p.original),work:canvasData(p.work),mask:canvasData(p.mask)}))};
+   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='click-photo-studio-project.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);status('Studio project JSON file save ho gayi.');
+  }catch(err){status('Project save nahi ho saka: '+err.message);}
+ }
+ function imageFromData(url){return new Promise((resolve,reject)=>{if(!url){resolve(null);return;}const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);resolve(c);};im.onerror=()=>reject(new Error('Project image load nahi ho saki.'));im.src=url;});}
+ async function openProject(file){
+  try{const data=JSON.parse(await file.text());if(data.app!=='Click Photo Studio HD'||!Array.isArray(data.photos)||!data.photos.length)throw new Error('Yeh valid Click Photo Studio project file nahi hai.');
+   const loaded=[];for(const p of data.photos){const original=await imageFromData(p.original),edited=await imageFromData(p.work),mask=await imageFromData(p.mask);if(!original||!edited)throw new Error('Project mein required photo missing hai.');loaded.push({name:p.name||'Imported photo',url:URL.createObjectURL(await (await fetch(canvasData(original))).blob()),original,work:edited,mask,maskBackground:'#ffffff'});}
+   photos.forEach(p=>URL.revokeObjectURL(p.url));photos=loaded;active=Math.max(0,Math.min(Number(data.active)||0,photos.length-1));const st=data.settings||{};['bg','bgColor','width','height','unit','preset','copies','format','brightness','contrast','glow','smooth'].forEach(k=>{if(st[k]!==undefined)$(k).value=st[k];});undoStack=[];redoStack=[];syncHistory();loadPhoto(active);status('Studio project import ho gaya: '+photos.length+' photo(s).');
+  }catch(err){status('Project open nahi hua: '+err.message);}
+ }
+ function menuAction(action){
+  closeMenus();
+  if(action==='new'){$('reset').click();return;}
+  if(action==='open'){$('photo').click();return;}
+  if(action==='project-save'){saveProject();return;}
+  if(action==='project-open'){$('projectFile').click();return;}
+  if(action==='export'){$('download').click();return;}
+  if(action==='print'){$('print').click();return;}
+  if(action==='undo'){undo();return;}if(action==='redo'){redo();return;}
+  if(action==='apply'){applySelection();return;}
+  if(action==='cancel'){$('cancelTool').click();return;}
+  if(action==='shortcuts'){showStudioDialog('Keyboard Shortcuts',"<table><tr><td>Open photos</td><td>Ctrl + O</td></tr><tr><td>Undo</td><td>Ctrl + Alt + Z</td></tr><tr><td>Redo</td><td>Ctrl + Shift + Z</td></tr><tr><td>Apply / finish selection</td><td>Enter</td></tr><tr><td>Close Pen / Lasso polygon</td><td>Ctrl + Space, then Enter</td></tr><tr><td>Zoom in</td><td>Alt + Click on photo</td></tr><tr><td>Zoom out</td><td>Ctrl + Click on photo</td></tr><tr><td>Cancel selection</td><td>Esc</td></tr><tr><td>Print</td><td>Ctrl + P</td></tr></table><p style='margin-top:12px'>Note: Zoom shortcuts work while clicking the photo editing canvas.</p>");return;}
+  if(action==='guide'){showStudioDialog('Quick User Guide',"<p><b>1. Import:</b> File → Open Photos se aik ya zyada photos add karein. Thumbnail select karke us photo ko edit karein.</p><p><b>2. Edit:</b> Crop se area set karein. Pen ya Lasso se subject ke gird points lagayein; polygon close karke Enter dabayein. Background colour controls se rang choose karein.</p><p><b>3. Adjust:</b> Brightness, contrast, portrait glow, soft skin aur blur brush controls use karein.</p><p><b>4. Print:</b> Photo size, copies aur 4×6 paper set karein, phir Create Photo Sheet dabayein.</p><p><b>5. Export:</b> JPG/PNG/WebP download karein, ya File → Save Project se editing project JSON mein save karein.</p>");return;}
+  if(action==='about'){showStudioDialog('About Click Photo Studio HD',"<p><b>CLICK PHOTO STUDIO HD</b></p><p>Passport & ID Photo Maker — UrduDigitalHub</p><p>Browser-based photo preparation tool. Photos are processed in your browser during normal use.</p><p><a href='https://urdudigitalhub.com/' target='_blank' rel='noopener' style='color:#ffd166'>Visit UrduDigitalHub</a></p><p>Version 1.0 · No account required.</p>");}
+ }
+ document.querySelectorAll('[data-menu-action]').forEach(b=>b.addEventListener('click',()=>menuAction(b.dataset.menuAction)));
+ $('dialogClose').addEventListener('click',()=>$('studioDialog').close());
+ $('studioDialog').addEventListener('click',e=>{if(e.target===$('studioDialog'))$('studioDialog').close();});
+ $('projectFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)openProject(f);e.target.value='';});
+ document.addEventListener('click',e=>{if(!e.target.closest('.menu-group'))closeMenus();});
  function showEditor(){if(!work){$('editorWrap').style.display='none';return;}zoom=1;editor.style.transform='none';$('editorWrap').style.display='block';drawEditor();}
  function currentBackground(){return $('bg').value==='custom'?$('bgColor').value:$('bg').value;}
  function compositePhoto(){
@@ -116,7 +193,7 @@
  }
  $('applyTool').onclick=applySelection;$('bg').addEventListener('change',()=>{if(subjectMask)drawEditor();});$('bgColor').addEventListener('input',()=>{if(subjectMask&&$('bg').value==='custom')drawEditor();});
  $('cancelTool').onclick=()=>{selectionActive=false;points=[];lassoCursor=null;lassoClosed=false;cropRect=null;cropDrag=null;penDrawing=false;drawEditor();hint('Selection cancel ho gayi. Naya tool select karein.');status('Selection cancelled.');};
- document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'&&selectionActive&&(tool==='lasso'||tool==='pen')){e.preventDefault();if(points.length>=3){lassoClosed=true;lassoCursor=null;drawEditor();hint('Selection close ho gayi. Ab Enter dabayein.');}return;}if(e.key==='Enter'&&selectionActive&&(tool==='crop'||tool==='lasso'||tool==='pen')){e.preventDefault();applySelection();return;}if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();redo();return;}if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selectionActive){$('cancelTool').click();return;}if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('photo').click();return;}if(e.ctrlKey&&e.key.toLowerCase()==='p'){e.preventDefault();$('print').click();return;}if(e.ctrlKey&&e.code==='Space'&&selectionActive&&(tool==='lasso'||tool==='pen'))&&selectionActive&&(tool==='lasso'||tool==='pen')){e.preventDefault();if(points.length>=3){lassoClosed=true;lassoCursor=null;drawEditor();hint('Selection close ho gayi. Ab Enter dabayein.');}return;}if(e.key==='Enter'&&selectionActive&&(tool==='crop'||tool==='lasso'||tool==='pen')){e.preventDefault();applySelection();return;}if(e.ctrlKey&&e.altKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return;}if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();redo();return;}if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}});
  $('preset').addEventListener('change',()=>{const v=$('preset').value;if(v==='custom')return;const [w,h]=v.split(',').map(Number);$('unit').value=v==='35,45'?'mm':'in';$('width').value=w;$('height').value=h;});
  $('unit').addEventListener('change',()=>{if($('preset').value!=='custom')$('preset').value='custom';});['width','height'].forEach(id=>$(id).addEventListener('input',()=>$('preset').value='custom'));
  function px(v){const n=Number(v);if(!Number.isFinite(n)||n<=0)throw Error('Enter valid width and height.');const u=$('unit').value;return Math.round(n*(u==='mm'?300/25.4:u==='cm'?300/2.54:300));}
