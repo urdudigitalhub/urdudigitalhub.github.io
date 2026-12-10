@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://urdudigitalhub.com/</loc></url>
-  <url><loc>https://urdudigitalhub.com/tool.html</loc></url>
   <url><loc>https://urdudigitalhub.com/about.html</loc></url>
   <url><loc>https://urdudigitalhub.com/contact.html</loc></url>
   <url><loc>https://urdudigitalhub.com/privacy.html</loc></url>
   <url><loc>https://urdudigitalhub.com/terms.html</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=converter</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=urduKeyboard</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=typingTest</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=wordCounter</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=textCleaner</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=reverseTool</loc></url>
+  <url><loc>https://urdudigitalhub.com/tool.html?tool=englishProofreader</loc></url>
   <url><loc>https://urdudigitalhub.com/urdu-pdf-to-word.html</loc></url>
   <url><loc>https://urdudigitalhub.com/urdu-text-to-pdf.html</loc></url>
   <url><loc>https://urdudigitalhub.com/urdu-image-to-text.html</loc></url>
