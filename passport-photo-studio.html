@@ -40,18 +40,35 @@
  function status(t){$('status').textContent=t;}
  function hint(t){$('toolHint').textContent=t;}
  function cloneCanvas(src){const c=document.createElement('canvas');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);return c;}
- function snapshot(){return{work:work?cloneCanvas(work):null,mask:subjectMask?cloneCanvas(subjectMask):null,bg:$('bg').value,bgColor:$('bgColor').value};}
+ function snapshot(){return{work:work?cloneCanvas(work):null,mask:subjectMask?cloneCanvas(subjectMask):null,maskBackground,bg:$('bg').value,bgColor:$('bgColor').value};}
  function syncHistory(){ $('undoTool').disabled=!undoStack.length; $('redoTool').disabled=!redoStack.length; }
  function pushHistory(){if(!work)return;undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift();redoStack=[];syncHistory();}
- function restoreState(st){if(!st)return;work=st.work?cloneCanvas(st.work):null;subjectMask=st.mask?cloneCanvas(st.mask):null;$('bg').value=st.bg;$('bgColor').value=st.bgColor;if(active>=0){photos[active].work=cloneCanvas(work);photos[active].mask=subjectMask?cloneCanvas(subjectMask):null;}drawEditor();renderGallery();}
+ function restoreState(st){if(!st)return;work=st.work?cloneCanvas(st.work):null;subjectMask=st.mask?cloneCanvas(st.mask):null;maskBackground=st.maskBackground||'#ffffff';$('bg').value=st.bg;$('bgColor').value=st.bgColor;if(active>=0){photos[active].work=cloneCanvas(work);photos[active].mask=subjectMask?cloneCanvas(subjectMask):null;}drawEditor();renderGallery();}
  function undo(){if(!undoStack.length)return;redoStack.push(snapshot());restoreState(undoStack.pop());syncHistory();status('Undo: pichla editing step wapas aa gaya.');}
  function redo(){if(!redoStack.length)return;undoStack.push(snapshot());restoreState(redoStack.pop());syncHistory();status('Redo: editing step dobara apply ho gaya.');}
  $('undoTool').onclick=undo;$('redoTool').onclick=redo;
  function showEditor(){if(!work){$('editorWrap').style.display='none';return;}zoom=1;editor.style.transform='none';$('editorWrap').style.display='block';drawEditor();}
  function currentBackground(){return $('bg').value==='custom'?$('bgColor').value:$('bg').value;}
- function compositePhoto(){if(!work)return null;const c=document.createElement('canvas');c.width=work.width;c.height=work.height;const x=c.getContext('2d');const bg=currentBackground();if(bg!=='#ffffff00'){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);}if(subjectMask){const fg=cloneCanvas(work),fx=fg.getContext('2d');fx.globalCompositeOperation='destination-in';fx.drawImage(subjectMask,0,0);x.drawImage(fg,0,0);}else x.drawImage(work,0,0);return c;}
+ function compositePhoto(){
+  if(!work)return null;
+  const c=document.createElement('canvas');c.width=work.width;c.height=work.height;
+  const x=c.getContext('2d'),bg=currentBackground();
+  if(!subjectMask){x.drawImage(work,0,0);return c;}
+  // Invert the subject mask explicitly: background is painted ONLY outside the polygon.
+  const outside=document.createElement('canvas');outside.width=work.width;outside.height=work.height;
+  const ox=outside.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,outside.width,outside.height);
+  ox.globalCompositeOperation='destination-out';ox.drawImage(subjectMask,0,0);ox.globalCompositeOperation='source-over';
+  if(bg!=='#ffffff00'){
+    const bgLayer=document.createElement('canvas');bgLayer.width=work.width;bgLayer.height=work.height;
+    const bx=bgLayer.getContext('2d');bx.fillStyle=bg;bx.fillRect(0,0,bgLayer.width,bgLayer.height);
+    bx.globalCompositeOperation='destination-in';bx.drawImage(outside,0,0);bx.globalCompositeOperation='source-over';
+    x.drawImage(bgLayer,0,0);
+  }
+  const fg=cloneCanvas(work),fx=fg.getContext('2d');fx.globalCompositeOperation='destination-in';fx.drawImage(subjectMask,0,0);
+  x.drawImage(fg,0,0);return c;
+}
  function drawEditor(){
-  if(!work)return;editor.width=work.width;editor.height=work.height;const box=$('editorWrap'),fit=Math.min((box.clientWidth-24)/work.width,500/work.height,1);editor.style.width=Math.max(1,Math.round(work.width*fit))+'px';editor.style.height=Math.max(1,Math.round(work.height*fit))+'px';editor.style.transform='scale('+zoom+')';ectx.clearRect(0,0,editor.width,editor.height);const bg=subjectMask?currentBackground():null;if(bg&&bg!=='#ffffff00'){ectx.fillStyle=bg;ectx.fillRect(0,0,editor.width,editor.height);}if(subjectMask){const fg=cloneCanvas(work),fx=fg.getContext('2d');fx.globalCompositeOperation='destination-in';fx.drawImage(subjectMask,0,0);ectx.drawImage(fg,0,0);}else ectx.drawImage(work,0,0);
+  if(!work)return;editor.width=work.width;editor.height=work.height;const box=$('editorWrap'),fit=Math.min((box.clientWidth-24)/work.width,500/work.height,1);editor.style.width=Math.max(1,Math.round(work.width*fit))+'px';editor.style.height=Math.max(1,Math.round(work.height*fit))+'px';editor.style.transform='scale('+zoom+')';ectx.clearRect(0,0,editor.width,editor.height);const composed=compositePhoto();if(composed)ectx.drawImage(composed,0,0);
   ectx.save();ectx.strokeStyle='#00e5ff';ectx.fillStyle='#00e5ff22';ectx.lineWidth=Math.max(2,editor.width/500);ectx.setLineDash([ectx.lineWidth*3,ectx.lineWidth*2]);
   if(tool==='crop'&&selectionActive&&cropRect){const r=cropRect;ectx.strokeRect(r.x,r.y,r.w,r.h);ectx.fillRect(r.x,r.y,r.w,r.h);ectx.setLineDash([]);ectx.fillStyle='#ffd166';const s=Math.max(8,editor.width/90);[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].forEach(p=>{ectx.fillRect(p[0]-s/2,p[1]-s/2,s,s);});}
   else if(selectionActive&&points.length){ectx.beginPath();ectx.moveTo(points[0].x,points[0].y);points.slice(1).forEach(p=>ectx.lineTo(p.x,p.y));if((tool==='lasso'||tool==='pen')&&lassoCursor&&!lassoClosed)ectx.lineTo(lassoCursor.x,lassoCursor.y);if((tool==='lasso'||tool==='pen')&&lassoClosed){ectx.closePath();ectx.fill();}ectx.stroke();}
