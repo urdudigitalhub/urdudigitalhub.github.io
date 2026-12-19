@@ -127,21 +127,30 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 .snake-ad-slot .snake-promo p{margin-bottom:10px}
 .snake-ad-slot .snake-play{padding:10px}
 
-/* Snake & Ladder opens inline inside Ad space 3 */
+/* Snake & Ladder responsive pop-up game window */
 .snake-ad-slot{display:block;min-height:250px;padding:14px;border:2px dashed #c8d2df;background:linear-gradient(145deg,#f2fffa,#e9f8f4)}
 .snake-ad-slot .snake-promo{width:100%;max-width:100%;padding:16px;border-radius:13px;box-shadow:0 5px 16px #0b59401f}
 .snake-ad-slot .snake-promo h2{font-size:18px}
 .snake-ad-slot .snake-promo p{margin-bottom:10px}
 .snake-ad-slot .snake-play{display:block;width:100%;padding:10px;cursor:pointer;font-family:inherit}
-.snake-embed{display:none;width:100%;margin-top:13px;padding:10px;border:2px solid #75d9b4;border-radius:14px;background:#fff;overflow:hidden}
-.snake-embed.open{display:block}
-.snake-embed iframe{display:block;width:100%;height:1050px;border:0;border-radius:10px;background:#18234b}
-.snake-game-ad{min-height:100px;margin:0 0 10px;border:2px dashed #c8d2df;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#8a96a5;padding:10px}
-.snake-game-ad strong{font-size:12px;letter-spacing:1px;color:#9aa5b2}
-.snake-game-ad span{font-size:11px;margin-top:6px}
-.snake-game-ad:last-of-type{margin:10px 0}
-.snake-close{display:none;width:100%;margin-top:9px;padding:11px;border:0;border-radius:10px;background:#245b50;color:#fff;font-weight:800;cursor:pointer}
-@media(max-width:560px){.snake-ad-slot{padding:10px}.snake-embed{padding:7px}.snake-embed iframe{height:1120px}.snake-close{display:block}}
+.snake-game-modal{display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,12,28,.86);backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:3vh 2vw}
+.snake-game-modal.open{display:flex}
+.snake-game-window{width:min(1240px,96vw);height:94vh;display:flex;flex-direction:column;background:#101a35;border:2px solid #75d9b4;border-radius:18px;box-shadow:0 24px 80px #0009;overflow:hidden}
+.snake-window-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:linear-gradient(110deg,#123c48,#166b68);color:#fff}
+.snake-window-head strong{font-size:17px}
+.snake-close{display:block;flex:0 0 auto;padding:9px 15px;border:0;border-radius:9px;background:#ffe17b;color:#342344;font-weight:900;cursor:pointer}
+.snake-game-ad{flex:0 0 auto;min-height:48px;margin:7px 10px;border:1px dashed #718096;border-radius:8px;background:#17233e;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#aab8ca;padding:5px}
+.snake-game-ad strong{font-size:11px;letter-spacing:1px;color:#cbd5e1}
+.snake-game-ad span{font-size:10px;margin-top:3px}
+.snake-game-frame{display:block;flex:1 1 auto;width:100%;min-height:0;border:0;background:#101a35}
+@media(max-width:650px){
+ .snake-game-modal{padding:0;align-items:stretch}
+ .snake-game-window{width:100%;height:100dvh;height:100vh;border:0;border-radius:0}
+ .snake-window-head{padding:9px 12px}
+ .snake-window-head strong{font-size:15px}
+ .snake-close{padding:9px 12px;font-size:13px}
+ .snake-game-ad{min-height:35px;margin:4px 6px}
+}
 
 /* Ludo Masti sidebar feature */
 .ludo-promo{background:linear-gradient(145deg,#20164d,#4b2d91 58%,#7b3fd1);border:1px solid #b89af2;color:#fff;overflow:hidden}
@@ -257,9 +266,10 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 <div class="ludo-embed" id="ludoEmbed"><iframe id="ludoFrame" title="Ludo Masti game" loading="lazy" src="about:blank" allow="fullscreen"></iframe></div>
 <button class="ludo-close" id="ludoCloseButton" type="button">✕ Game band karein</button>
 </div>
-<div class="ad-slot snake-ad-slot" id="snakeLadderPromo"><div class="snake-promo" id="snakePromoCard"><h2>🐍🪜 SNAKE &amp; LADDER MASTI</h2><p>Friends ya computer ke saath classic board game kheliye! Funny reactions, dice sounds aur halka background music bhi.</p><button class="snake-play" id="snakePlayButton" type="button">🎲 PLAY SNAKE &amp; LADDER</button></div><div class="snake-embed" id="snakeEmbed"><div class="snake-game-ad"><strong>ADVERTISEMENT</strong><span>Ad space · Game top</span></div><iframe id="snakeFrame" title="Snake and Ladder Masti game" loading="lazy" src="about:blank" allow="fullscreen"></iframe><div class="snake-game-ad"><strong>ADVERTISEMENT</strong><span>Ad space · Game bottom</span></div><button class="snake-close" id="snakeCloseButton" type="button">✕ Game band karein</button></div></div>
+<div class="ad-slot snake-ad-slot" id="snakeLadderPromo"><div class="snake-promo" id="snakePromoCard"><h2>🐍🪜 SNAKE &amp; LADDER MASTI</h2><p>Friends ya computer ke saath classic board game kheliye! Funny reactions, dice sounds aur halka background music bhi.</p><button class="snake-play" id="snakePlayButton" type="button">🎲 PLAY SNAKE &amp; LADDER</button></div></div>
 <div class="ad-slot ad-slot-tall"><strong>ADVERTISEMENT</strong><span>Ad space 4 · Tall vertical ad</span></div>
 </aside></div>
+<div class="snake-game-modal" id="snakeGameModal" role="dialog" aria-modal="true" aria-label="Snake and Ladder Masti game"><div class="snake-game-window"><div class="snake-window-head"><strong>🐍🪜 SNAKE &amp; LADDER MASTI</strong><button class="snake-close" id="snakeCloseButton" type="button">✕ Game band karein</button></div><div class="snake-game-ad"><strong>ADVERTISEMENT</strong><span>Game top ad space</span></div><iframe class="snake-game-frame" id="snakeFrame" title="Snake and Ladder Masti game" src="about:blank" allow="fullscreen"></iframe><div class="snake-game-ad"><strong>ADVERTISEMENT</strong><span>Game bottom ad space</span></div></div></div>
 <footer>© 2026 UrduDigitalHub. All rights reserved.</footer>
 <script>
 const input=document.getElementById('urduText'),preview=document.getElementById('preview'),output=document.getElementById('inpageOutput'),resultCard=document.getElementById('resultCard'),moreText=document.getElementById('moreText');
@@ -450,20 +460,25 @@ document.getElementById('resetTyping').addEventListener('click',resetTyping);
 <script>
 (function(){
  const play=document.getElementById('snakePlayButton');
- const embed=document.getElementById('snakeEmbed');
+ const modal=document.getElementById('snakeGameModal');
  const frame=document.getElementById('snakeFrame');
  const close=document.getElementById('snakeCloseButton');
- if(!play||!embed||!frame||!close)return;
- play.addEventListener('click',function(){
-  if(frame.src==='about:blank')frame.src='snake-ladder-masti.html';
-  embed.classList.add('open');
-  play.textContent='🐍 GAME OPEN HAI';
-  embed.scrollIntoView({behavior:'smooth',block:'nearest'});
- });
- close.addEventListener('click',function(){
-  embed.classList.remove('open');
-  play.textContent='🎲 PLAY SNAKE & LADDER';
- });
+ if(!play||!modal||!frame||!close)return;
+ function openGame(){
+  if(frame.getAttribute('src')==='about:blank')frame.setAttribute('src','snake-ladder-masti.html');
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+  close.focus();
+ }
+ function closeGame(){
+  modal.classList.remove('open');
+  document.body.style.overflow='';
+  play.focus();
+ }
+ play.addEventListener('click',openGame);
+ close.addEventListener('click',closeGame);
+ modal.addEventListener('click',function(event){if(event.target===modal)closeGame()});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape'&&modal.classList.contains('open'))closeGame()});
 })();
 </script>
 </body></html>
