@@ -150,6 +150,25 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 #allTools .tool-grid a{border-width:1px;border-style:solid;border-radius:13px;padding:15px 11px;box-shadow:0 3px 10px rgba(31,41,55,.045);transition:transform .18s,box-shadow .18s,filter .18s}
 #allTools .tool-grid a:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(31,41,55,.11);filter:saturate(1.08)}
 
+
+/* Quick Tools sidebar - compact polished link tiles */
+.quick-tools-card{padding:16px!important;border:1px solid #dbe6f3;background:linear-gradient(180deg,#ffffff,#f8fbff);border-radius:17px!important;box-shadow:0 8px 24px rgba(16,45,80,.09)!important}
+.quick-tools-card h2{display:flex;align-items:center;gap:9px;padding:0 0 12px;margin:0 0 12px!important;border-bottom:1px solid #e5edf6;color:#123f68!important;font-size:19px!important}
+.quick-tools-card h2:before{content:"✦";display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:linear-gradient(135deg,#dbeafe,#ede9fe);color:#4f46e5;font-size:17px}
+.quick-tools-card .social-links{display:grid;grid-template-columns:1fr;gap:7px}
+.quick-tools-card .social-links a{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 10px;border:1px solid #e5edf6;border-radius:11px;background:#fff;color:#244968;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 2px 6px rgba(15,45,75,.035);transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.quick-tools-card .social-links a:before{content:"↗";display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:8px;background:#eaf2ff;color:#2563a6;font-size:14px;font-weight:800}
+.quick-tools-card .social-links a:after{content:"‹";margin-right:auto;color:#94a3b8;font-size:19px;line-height:1}
+.quick-tools-card .social-links a:hover{background:#f1f7ff;border-color:#b9d3f2;transform:translateX(-2px);box-shadow:0 4px 11px rgba(37,99,166,.09)}
+.quick-tools-card .social-links a:nth-child(4n+1):before{background:#e0f2fe;color:#0369a1}
+.quick-tools-card .social-links a:nth-child(4n+2):before{background:#dcfce7;color:#15803d}
+.quick-tools-card .social-links a:nth-child(4n+3):before{background:#fef3c7;color:#b45309}
+.quick-tools-card .social-links a:nth-child(4n):before{background:#f3e8ff;color:#7e22ce}
+.quick-tools-card .social-links a.quick-images-pdf:before{background:#dbeafe;color:#075985}
+.quick-tools-card .social-links a.quick-pdf-images:before{background:#f3e8ff;color:#6b21a8}
+@media(max-width:850px){.quick-tools-card .social-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.quick-tools-card .social-links{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -183,7 +202,7 @@ body.tool-page .tool-panel.active-tool{display:block!important}
 <section class="card"><h2>About UrduDigitalHub</h2><p class="note">UrduDigitalHub Urdu users ke liye muft online tools provide karta hai, jin mein Unicode to InPage converter, InPage to Unicode converter, Urdu keyboard, typing practice, word counter, text cleaner, PDF conversion, OCR aur image tools shamil hain. Converter ka text aapke browser mein process hota hai.</p></section>
 </main><aside class="sidebar">
 <div class="ad-slot"><strong>ADVERTISEMENT</strong><span>Ad space 1</span></div>
-<div class="sidebar-card"><h2>Quick Tools</h2><div class="social-links"><a href="tool.html?tool=urduKeyboard">Urdu Keyboard</a><a href="tool.html?tool=typingTest">Typing Practice</a><a href="tool.html?tool=wordCounter">Word Counter</a><a href="tool.html?tool=textCleaner">Text Cleaner</a><a href="tool.html?tool=reverseTool">InPage to Unicode</a><a href="tool.html?tool=converter">Unicode to InPage</a><a href="passport-photo-studio.html">Passport Photo Studio</a><a href="english-vocabulary-builder.html">English Vocabulary Builder</a><a href="english-sentence-maker.html">English Sentence Maker</a><a href="urdu-pdf-to-word.html">Urdu PDF to Word</a><a href="urdu-text-to-pdf.html">Urdu Text to PDF</a><a href="urdu-image-to-text.html">Urdu Image to Text (OCR)</a><a href="urdu-fonts-download.html">Urdu Fonts Download</a><a href="inpage-keyboard-shortcuts.html">InPage Keyboard Shortcuts</a><a href="image-compressor.html">Image Compressor</a><a href="image-resizer.html">Image Resizer</a><a class="quick-images-pdf" href="images-to-pdf.html">Images to PDF</a><a class="quick-pdf-images" href="pdf-to-images.html">PDF to Images</a></div></div>
+<div class="sidebar-card quick-tools-card"><h2>Quick Tools</h2><div class="social-links"><a href="tool.html?tool=urduKeyboard">Urdu Keyboard</a><a href="tool.html?tool=typingTest">Typing Practice</a><a href="tool.html?tool=wordCounter">Word Counter</a><a href="tool.html?tool=textCleaner">Text Cleaner</a><a href="tool.html?tool=reverseTool">InPage to Unicode</a><a href="tool.html?tool=converter">Unicode to InPage</a><a href="passport-photo-studio.html">Passport Photo Studio</a><a href="english-vocabulary-builder.html">English Vocabulary Builder</a><a href="english-sentence-maker.html">English Sentence Maker</a><a href="urdu-pdf-to-word.html">Urdu PDF to Word</a><a href="urdu-text-to-pdf.html">Urdu Text to PDF</a><a href="urdu-image-to-text.html">Urdu Image to Text (OCR)</a><a href="urdu-fonts-download.html">Urdu Fonts Download</a><a href="inpage-keyboard-shortcuts.html">InPage Keyboard Shortcuts</a><a href="image-compressor.html">Image Compressor</a><a href="image-resizer.html">Image Resizer</a><a class="quick-images-pdf" href="images-to-pdf.html">Images to PDF</a><a class="quick-pdf-images" href="pdf-to-images.html">PDF to Images</a></div></div>
 <div class="ad-slot"><strong>ADVERTISEMENT</strong><span>Ad space 2</span></div>
 <div class="sidebar-card game-zone" id="urduWordGame">
 <h2>🎮 Urdu Lafzon Ka Safar</h2>
